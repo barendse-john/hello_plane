@@ -1,0 +1,10 @@
+/* Overview screen: KPI tiles and live activity feed */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 16px; }
+@media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+.kpi { background: var(--navy); color: #fff; border-radius: var(--radius); padding: 18px; }
+.kpi .v { font-size: 32px; font-weight: 700; color: var(--yellow); }
+.kpi .l { font-size: 13px; opacity: .8; }
+
+.feed { list-style: none; padding: 0; margin: 0; max-height: 420px; overflow: auto; }
+.feed li { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.feed .t { color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 12px; margin-right: 6px; }

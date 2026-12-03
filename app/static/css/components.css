@@ -1,0 +1,32 @@
+/* Reusable pieces: status chips, progress bar, order cards, tables. */
+.chip { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; background: #e5e7eb; }
+.chip.aog { background: var(--red); color: #fff; }
+.s-requested { background: #e0e7ff; color: #3730a3; }
+.s-picking { background: #fef3c7; color: #92400e; }
+.s-ready { background: #ffedd5; color: #9a3412; }
+.s-en_route { background: #dbeafe; color: #1e40af; }
+.s-delivered { background: #dcfce7; color: #166534; }
+.s-confirmed { background: #d1fae5; color: #065f46; }
+.s-cancelled { background: #f1f5f9; color: #64748b; }
+.kind { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: .5px; }
+
+.progress { display: flex; gap: 3px; margin: 10px 0 4px; }
+.progress span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); font-size: 0; }
+.progress span.done { background: var(--green); }
+.progress.cancelled { color: var(--muted); font-size: 13px; }
+
+.pn { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--muted); }
+
+.order { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; margin-bottom: 10px; background: #fff; }
+.order.aog { border-left: 4px solid var(--red); }
+.order .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.order .code { font-weight: 700; font-family: ui-monospace, Consolas, monospace; }
+.order .meta { color: var(--muted); font-size: 13px; margin-top: 4px; }
+.order ul { margin: 8px 0; padding-left: 18px; }
+.order .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+.order .actions select { width: auto; padding: 6px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; color: var(--muted); letter-spacing: .4px; }
+td.mono { font-family: ui-monospace, Consolas, monospace; font-size: 13px; }

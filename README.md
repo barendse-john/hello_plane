@@ -55,16 +55,38 @@ Devices on the same wifi or hotspot can use `http://<laptop-ip>:8000`. This is t
 
 Tip: also order something as **AOG** to show it jumps to the top of the queue.
 
-## Structure
+## Where to edit what
 ```
-app/main.py      API, status flow, KPIs, mock MRO export, WebSocket hub
-app/db.py        SQLite schema + mock catalogue, stands, task cards, users
-app/static/      the screens (plain HTML/CSS/JS, no build step)
-docs/            demo scenario + data model
+app/
+  main.py                 wires everything together (rarely needs changes)
+  config.py               PIN, walking speed, waiting times, status flow
+  seed_data.py            mock parts, stands, task cards and users
+  database.py             SQLite tables
+  security.py             optional demo PIN check
+  live.py                 pushes live updates to all screens
+  services/
+    orders.py             order logic and KPI calculations
+    mro_export.py         export format for maintenance software (AMOS-style)
+  routes/                 API endpoints, one file per topic
+    catalog.py            GET /api/catalog, /api/config
+    orders.py             GET/POST /api/orders, POST /api/orders/{id}/status
+    dashboard.py          GET /api/kpis, POST /api/reset
+    export.py             GET /api/export/mro.csv and mro.json
+    websocket.py          /ws live connection
+  static/                 the screens (frontend)
+    index.html … mro.html one HTML file per screen (layout only)
+    js/common.js          shared helpers: API calls, live updates, notifications, formatting
+    js/<screen>.js        logic for that screen
+    css/base.css          colours, header, buttons, forms (re-theme here)
+    css/components.css    status chips, progress bar, order cards, tables
+    css/<screen>.css      styling for that screen only
+docs/                     demo scenario + data model
 ```
+Changing a screen's look: edit `static/css/<screen>.css`. Changing what it does: `static/js/<screen>.js`.
+Adding a part or stand: `app/seed_data.py`, then press **Reset demo** on the Overview screen.
 
 ## Assumptions used in the KPIs
-- Walking speed 1,2 m/s, walking distances per stand in `app/db.py`
+- Walking speed 1,2 m/s (`app/config.py`), walking distances per stand in `app/seed_data.py`
 - 5 min waiting at the magazine counter per trip
 - 4 min picking time for the ETA
 
