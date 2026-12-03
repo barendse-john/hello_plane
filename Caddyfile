@@ -1,0 +1,4 @@
+# Replace with your own domain. Caddy gets an HTTPS certificate automatically.
+helloplane.example.com {
+    reverse_proxy hello-plane:8000
+}

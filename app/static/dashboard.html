@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview · Hello Plane</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="/">✈ Hello <b>Plane</b></a><span class="role">Overview</span>
+  <span class="spacer"></span>
+  <a href="/mro.html" style="color:#fff;font-size:14px">MRO export →</a>
+  <button class="ghost sm" style="color:#fff;border-color:#33496b" id="reset">Reset demo</button>
+  <span id="live" class="live"></span>
+</header>
+<main>
+  <div class="kpis">
+    <div class="kpi"><div class="v" id="k-active">–</div><div class="l">Active orders</div></div>
+    <div class="kpi"><div class="v" id="k-delivered">–</div><div class="l">Delivered</div></div>
+    <div class="kpi"><div class="v" id="k-avg">–</div><div class="l">Avg. delivery time</div></div>
+    <div class="kpi"><div class="v" id="k-saved">–</div><div class="l">Technician time saved*</div></div>
+  </div>
+  <div class="grid cols-2">
+    <section class="card">
+      <h2>Active orders</h2>
+      <table><thead><tr><th>Order</th><th>Stand</th><th>Technician</th><th>Status</th><th>Runner</th></tr></thead>
+        <tbody id="active"></tbody></table>
+    </section>
+    <section class="card">
+      <h2>Live activity</h2>
+      <ul class="feed" id="feed"></ul>
+    </section>
+  </div>
+  <p class="meta" id="assume" style="margin-top:12px"></p>
+</main>
+<script src="/common.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+
+async function load() {
+  const [k, orders] = await Promise.all([HP.api("/api/kpis"), HP.api("/api/orders")]);
+  $("k-active").textContent = k.active + (k.aog_open ? ` (${k.aog_open} AOG)` : "");
+  $("k-delivered").textContent = k.delivered;
+  $("k-avg").textContent = k.avg_delivery_s != null ? HP.dur(k.avg_delivery_s) : "–";
+  $("k-saved").textContent = Math.round(k.time_saved_s / 60) + " min";
+  $("assume").textContent = `* Estimate per delivered order: walk to and from the magazine at ${k.assumptions.walk_speed_m_s} m/s ` +
+    `+ ${k.assumptions.counter_wait_s / 60} min waiting at the counter. To be replaced by measured values from the timed trial.`;
+
+  const active = orders.filter((o) => !["confirmed", "cancelled"].includes(o.status));
+  $("active").innerHTML = active.map((o) => `<tr>
+    <td class="mono">${o.code}</td><td>${HP.esc(o.stand?.id)}</td><td>${HP.esc(o.technician)}</td>
+    <td>${HP.chip(o)}${HP.progress(o)}</td><td>${HP.esc(o.runner || "–")}</td></tr>`).join("")
+    || `<tr><td colspan="5" class="empty">No active orders</td></tr>`;
+
+  const events = orders.flatMap((o) => o.events.map((e) => ({ ...e, o })))
+    .sort((a, b) => b.at.localeCompare(a.at)).slice(0, 40);
+  $("feed").innerHTML = events.map((e) =>
+    `<li><span class="t">${HP.time(e.at)}</span><b>${e.o.code}</b> ${HP.STATUS_LABEL[e.status].toLowerCase()}
+     by ${HP.esc(e.user)} <span class="meta">(${HP.esc(e.o.stand?.id)})</span></li>`).join("")
+    || `<li class="empty">Waiting for the first order…</li>`;
+}
+
+$("reset").onclick = async () => {
+  if (confirm("Delete all orders and restart the demo?")) await HP.api("/api/reset", { method: "POST" });
+};
+
+load();
+HP.live((m) => (m.type === "reset" ? location.reload() : load()));
+</script>
+</body>
+</html>

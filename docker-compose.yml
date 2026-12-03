@@ -1,0 +1,25 @@
+services:
+  hello-plane:
+    build: .
+    container_name: hello-plane
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      # Optional shared demo PIN. Leave empty for no PIN.
+      - HP_PIN=${HP_PIN:-}
+    volumes:
+      - ./data:/srv/data
+
+  # Optional: HTTPS reverse proxy. Uncomment if you expose the app with your own domain.
+  # caddy:
+  #   image: caddy:2
+  #   restart: unless-stopped
+  #   ports: ["80:80", "443:443"]
+  #   volumes:
+  #     - ./Caddyfile:/etc/caddy/Caddyfile
+  #     - caddy_data:/data
+  #   depends_on: [hello-plane]
+
+# volumes:
+#   caddy_data:
