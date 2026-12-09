@@ -15,6 +15,8 @@ All data is mock data.
 
 Screens update live over WebSockets. See `docs/` for the demo scenario and data model.
 
+**Design:** the screens are also in Figma ("Hello Plane – Screens"). See `docs/03_figma_workflow.md` for how a Figma change becomes code.
+
 ## Run on the home server (Docker)
 ```bash
 git clone https://github.com/barendse-john/hello_plane.git
