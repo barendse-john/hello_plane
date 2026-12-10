@@ -26,6 +26,7 @@ class NewOrder(BaseModel):
     kit_id: int | None = None
     task_card_id: str | None = None
     technician_id: int | None = None      # admin can order for someone else
+    amos_wo: str | None = None            # link extra items to an AMOS work order
     priority: str = "normal"
     note: str = ""
     lines: list[Line] = Field(min_length=1)
@@ -62,8 +63,15 @@ def list_orders(active: bool = False, mine: bool = False, status: str | None = N
 async def create_order(o: NewOrder, user: dict = Depends(auth.require("technician"))):
     tech = o.technician_id if (user["role"] == "admin" and o.technician_id) else user["id"]
     with db.connect() as c:
+        task_card = o.task_card_id
+        if o.amos_wo:
+            wo = c.execute("SELECT * FROM amos_work_orders WHERE wo = ?", (o.amos_wo,)).fetchone()
+            if not wo:
+                raise HTTPException(404, "Unknown work order")
+            task_card = wo["task_card_id"]
         order = svc.create_order(c, user, tech, o.location_id, [(l.item_id, l.qty) for l in o.lines],
-                                 kit_id=o.kit_id, task_card_id=o.task_card_id, priority=o.priority, note=o.note)
+                                 kit_id=o.kit_id, task_card_id=task_card, priority=o.priority, note=o.note,
+                                 amos_wo=o.amos_wo)
     await _push(order, "created")
     if order["prepacked"]:
         await hub.broadcast({"type": "prepacks"})

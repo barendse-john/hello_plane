@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1e33">
 <title>Order · RDS</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/components.css">
 <link rel="stylesheet" href="/css/order.css">
 </head>
-<body>
+<body class="tech-page">
 <header id="top"></header>
-<main>
+<main class="tech">
   <!-- Where should the robot go? -->
   <div class="deliver card">
     <div class="pin">📍</div>
@@ -24,28 +25,47 @@
     </div>
   </div>
 
-  <div id="amos-banner"></div>
+  <!-- The three parts of the technician app. Top tabs on a big screen, bottom menu on a phone/tablet. -->
+  <nav class="views" id="views">
+    <button data-view="order"><i>🛒</i><span>Order</span></button>
+    <button data-view="wos"><i>📋</i><span>Work orders</span><b class="badge" id="n-wos" hidden></b></button>
+    <button data-view="mine"><i>📦</i><span>My orders</span><b class="badge" id="n-mine" hidden></b></button>
+  </nav>
 
-  <div class="order-layout">
-    <section>
-      <div class="tabs" id="tabs">
-        <button data-tab="line">✈ Line maintenance</button>
-        <button data-tab="hangar">🛠 Hangar</button>
-        <button data-tab="custom">🔎 Build your own</button>
-      </div>
-      <div id="menu" class="menu"></div>
-      <div id="custom" hidden>
-        <input id="search" placeholder="Search part number or name…" autocomplete="off">
-        <div id="results" class="card" style="margin-top:10px"></div>
-      </div>
-    </section>
+  <div class="tech-layout">
+    <div class="tech-main">
+      <section data-view="order">
+        <div id="amos-banner"></div>
+        <div class="tabs" id="tabs">
+          <button data-tab="line">✈ Line</button>
+          <button data-tab="hangar">🛠 Hangar</button>
+          <button data-tab="custom">🔎 Build your own</button>
+        </div>
+        <div id="menu" class="menu"></div>
+        <div id="custom" hidden>
+          <input id="search" type="search" placeholder="Search part number or name…" autocomplete="off">
+          <div id="results" class="card" style="margin-top:10px"></div>
+        </div>
+      </section>
 
-    <aside>
+      <section data-view="wos" hidden>
+        <p class="meta intro">Your work orders from AMOS. The kit for each job is ordered automatically before it starts.
+          You can order it earlier, or order extra parts for the job.</p>
+        <div id="wos"></div>
+      </section>
+
+      <section data-view="mine" hidden>
+        <div id="orders"></div>
+      </section>
+    </div>
+
+    <!-- Basket: a column on a big screen, a slide-up panel on a phone/tablet -->
+    <aside class="basket-wrap" id="basket-wrap">
       <div class="card basket" id="basket"></div>
-      <h2 style="margin-top:20px">My orders</h2>
-      <div id="orders"></div>
     </aside>
   </div>
+  <button class="basket-bar" id="basket-bar" hidden></button>
+  <div class="sheet-bg" id="sheet-bg"></div>
 </main>
 <script src="/js/common.js"></script>
 <script src="/js/map.js"></script>

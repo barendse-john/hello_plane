@@ -25,6 +25,10 @@ def work_orders() -> list[dict]:
         for r in rows:
             d = dict(r)
             d["order_code"] = orders.code(r["order_id"]) if r["order_id"] else None
+            st = c.execute("SELECT status FROM orders WHERE id = ?", (r["order_id"],)).fetchone() if r["order_id"] else None
+            d["order_status"] = st["status"] if st else None
+            d["extra_orders"] = [orders.code(x["id"]) for x in c.execute(
+                "SELECT id FROM orders WHERE amos_wo = ? AND id != ? AND status != 'cancelled'", (r["wo"], r["order_id"] or 0))]
             d["loads_at"] = (db.parse(r["planned_start"]) - timedelta(minutes=AMOS_LEAD_MIN)).isoformat()
             out.append(d)
         return out

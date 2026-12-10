@@ -1,10 +1,10 @@
 """Mock AMOS link:
 GET  /api/amos/work-orders     work orders in AMOS and whether they've been loaded as RDS orders
 POST /api/amos/sync            check AMOS now (also runs automatically every AMOS_SYNC_S seconds)
-POST /api/amos/load/{wo}       load one work order right away (demo shortcut)
+POST /api/amos/load/{wo}       order the kit for a work order right away (its technician or admin)
 GET  /api/amos/issues.json     material issue records sent back to AMOS
 GET  /api/amos/issues.csv      same, as a CSV download"""
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import PlainTextResponse
 
 from .. import database as db
@@ -39,7 +39,13 @@ async def sync(user: dict = Depends(auth.require("picker", "warehouse"))):
 
 
 @router.post("/load/{wo}")
-async def load(wo: str, user: dict = Depends(auth.require())):
+async def load(wo: str, user: dict = Depends(auth.require("technician"))):
+    with db.connect() as c:
+        row = c.execute("SELECT technician_id FROM amos_work_orders WHERE wo = ?", (wo,)).fetchone()
+    if not row:
+        raise HTTPException(404, "Unknown work order")
+    if user["role"] != "admin" and row["technician_id"] != user["id"]:
+        raise HTTPException(403, "This work order isn't yours")
     created = await run_sync(force_wo=wo)
     return {"created": [o["code"] for o in created]}
 

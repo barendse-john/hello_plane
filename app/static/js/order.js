@@ -1,17 +1,34 @@
-// Order screen (technician dashboard) – logic for order.html
-// Works like a food-delivery app: pick a kit ("basic order"), edit it to add extra tools/materials,
-// check out, then follow the robot until it arrives.
+// Technician app (order screen) – logic for order.html. Made for a phone or tablet first.
+// Three parts (bottom menu): Order = kit menu like a food-delivery app, Work orders = my jobs from AMOS,
+// My orders = follow the robot and confirm receipt. The basket slides up from the bottom.
 const me = RDS.requireLogin(["technician"]);
 RDS.header("Order");
 const $ = (id) => document.getElementById(id);
 
-let cat, orders = [], robots = {}, fetchedAt = Date.now(), tab = null, prio = "normal", trackId = null, trackModal = null;
-let basket = { kitIds: [], lines: {}, base: {} };   // lines/base: {item_id: qty}; base = what came from the kits
+let cat, orders = [], wos = [], robots = {}, fetchedAt = Date.now();
+let quietAmosUntil = 0;   // don't also show "AMOS loaded…" when you ordered the kit yourself
+let view = "order", tab = null, prio = "normal", trackId = null, trackModal = null;
+let basket = emptyBasket();   // lines/base: {item_id: qty}; base = what came from the kits; wo = linked AMOS work order
+function emptyBasket() { return { kitIds: [], lines: {}, base: {}, note: "", wo: null }; }
 
 const item = (id) => cat.items.find((i) => i.id === +id);
 const kit = (id) => cat.kits.find((k) => k.id === +id);
 const locById = (id) => cat.locations.find((l) => l.id === id);
 const techId = () => (me.role === "admin" ? +$("for").value : me.id);
+const basketCount = () => Object.values(basket.lines).reduce((a, q) => a + q, 0);
+
+// ---------- views (Order / Work orders / My orders) ----------
+function showView(v) {
+  view = v;
+  document.querySelectorAll("#views button").forEach((b) => b.classList.toggle("on", b.dataset.view === v));
+  document.querySelectorAll("section[data-view]").forEach((s) => (s.hidden = s.dataset.view !== v));
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll("#views button").forEach((b) => (b.onclick = () => showView(b.dataset.view)));
+
+function openBasket(open) { document.body.classList.toggle("basket-open", open); }
+$("basket-bar").onclick = () => openBasket(true);
+$("sheet-bg").onclick = () => openBasket(false);
 
 // ---------- ETA estimate (same route as the robots: warehouse → service road → stand/gate) ----------
 function driveSeconds(locId) {
@@ -45,8 +62,8 @@ function renderMenu() {
       <div class="kit-items">${k.items.map(([id, q]) => `${q}× ${RDS.esc(item(id)?.name)}`).join("<br>")}</div>
       <div class="kit-foot">
         <span class="eta">${short.length ? `<b class="red">Out of stock: ${RDS.esc(short.join(", "))}</b>` : `🕒 ≈ ${RDS.mins(kitEta(k))}`}</span>
-        <span class="btns"><button class="ghost sm" data-edit="${k.id}">Edit</button>
-          <button class="primary sm" data-add="${k.id}" ${short.length ? "disabled" : ""}>Add</button></span>
+        <span class="btns"><button class="ghost" data-edit="${k.id}">Edit</button>
+          <button class="primary" data-add="${k.id}" ${short.length ? "disabled" : ""}>Add</button></span>
       </div></div>`;
   }).join("") || `<div class="empty">No kits in this category</div>`;
 }
@@ -57,7 +74,7 @@ function renderSearch() {
   $("results").innerHTML = list.map((i) => `<div class="item-row"><div class="grow"><div>${RDS.esc(i.name)}</div>
       <div class="pn">${RDS.esc(i.part_number)} · <span class="kind">${i.kind}</span> ·
         ${i.available > 0 ? i.available + " available" : '<b class="red">out of stock</b>'}</div></div>
-      <button class="sm" data-additem="${i.id}" ${i.available - (basket.lines[i.id] || 0) > 0 ? "" : "disabled"}>+ Add</button></div>`).join("")
+      <button data-additem="${i.id}" ${i.available - (basket.lines[i.id] || 0) > 0 ? "" : "disabled"}>+ Add</button></div>`).join("")
     || `<div class="empty">No match</div>`;
 }
 
@@ -89,15 +106,29 @@ function addKit(kitId, lines) {
   renderBasket();
 }
 
-function renderBasket() {
-  const ids = Object.keys(basket.lines).filter((id) => basket.lines[id] > 0);
-  const title = basket.kitIds.length ? basket.kitIds.map((id) => `${kit(id).icon} ${kit(id).name}`).join(" + ") : "Custom order";
-  const loc = locById($("loc").value);
-  let eta = driveSeconds(loc?.id);
+function basketEta() {
+  const ids = Object.keys(basket.lines);
+  let eta = driveSeconds($("loc").value);
   if (basket.kitIds.length) eta += Math.max(...basket.kitIds.map((id) => (cat.shelf.includes(id) && basket.kitIds.length === 1 ? 30 : kit(id).prep_min * 60)));
   else eta += 60 + 30 * ids.length;
-  $("basket").innerHTML = !ids.length ? `<h3>🧺 Your basket</h3><div class="empty">Add a kit from the menu, or build your own.</div>` : `
+  return eta;
+}
+
+function renderBasket() {
+  const ids = Object.keys(basket.lines).filter((id) => basket.lines[id] > 0);
+  const n = basketCount();
+  $("basket-bar").hidden = !n;
+  $("basket-bar").innerHTML = `<span>🧺 ${n} item${n === 1 ? "" : "s"} · View basket</span><span>≈ ${RDS.mins(basketEta())}</span>`;
+  if (!n) openBasket(false);
+
+  const title = basket.kitIds.length ? basket.kitIds.map((id) => `${kit(id).icon} ${kit(id).name}`).join(" + ")
+    : basket.wo ? `Extra for ${basket.wo.wo}` : "Custom order";
+  const loc = locById($("loc").value);
+  $("basket").innerHTML = !ids.length ? `<button class="sheet-close" id="b-close">✕</button><h3>🧺 Your basket</h3>
+      ${basket.wo ? woLink() : ""}<div class="empty">Add a kit from the menu, or build your own.</div>` : `
+    <button class="sheet-close" id="b-close">✕</button>
     <h3>🧺 ${RDS.esc(title)}</h3>
+    ${basket.wo ? woLink() : ""}
     <div>${ids.map((id) => {
       const it = item(id), q = basket.lines[id], b = basket.base[id] || 0;
       const tag = q > b ? `<span class="chip extra">${b ? "+" + (q - b) + " " : ""}extra</span>` : "";
@@ -105,15 +136,18 @@ function renderBasket() {
         <div class="qty"><button class="ghost" data-d="-1" data-id="${id}">−</button><b>${q}</b>
           <button data-d="1" data-id="${id}" ${q >= it.available ? "disabled" : ""}>+</button></div></div>`;
     }).join("")}</div>
-    <button class="ghost sm" id="b-extra" style="margin-top:8px">+ Add extra tools or materials</button>
+    <button class="ghost" id="b-extra" style="margin-top:8px">+ Add extra tools or materials</button>
     <label>Priority</label>
     <div class="toggle"><button data-p="normal" class="${prio === "normal" ? "on" : ""}">Normal</button>
       <button data-p="AOG" class="aog ${prio === "AOG" ? "on" : ""}">AOG – aircraft on ground</button></div>
     <label for="note">Note for the warehouse (optional)</label>
-    <textarea id="note" rows="2" placeholder="e.g. left-hand main gear, wheel #2">${RDS.esc(basket.note || "")}</textarea>
-    <div class="checkout-sum"><span>📍 ${RDS.esc(loc?.name || "")}</span><span>🕒 ≈ ${RDS.mins(eta)}</span></div>
+    <textarea id="note" rows="2" placeholder="e.g. left-hand main gear, wheel #2">${RDS.esc(basket.note)}</textarea>
+    <div class="checkout-sum"><span>📍 ${RDS.esc(loc?.name || "")}</span><span>🕒 ≈ ${RDS.mins(basketEta())}</span></div>
     <button class="primary big" id="b-send">Place order</button>
     <button class="ghost sm" id="b-clear" style="margin-top:8px;width:100%">Empty basket</button>`;
+  $("b-close").onclick = () => openBasket(false);
+  const unlink = $("b-unlink");
+  if (unlink) unlink.onclick = () => { basket.wo = null; renderBasket(); };
   if (!ids.length) return;
   $("basket").querySelectorAll("[data-d]").forEach((b) => (b.onclick = () => {
     const id = b.dataset.id;
@@ -123,25 +157,32 @@ function renderBasket() {
   }));
   $("basket").querySelectorAll("[data-p]").forEach((b) => (b.onclick = () => { prio = b.dataset.p; renderBasket(); }));
   $("note").oninput = () => (basket.note = $("note").value);
-  $("b-clear").onclick = () => { basket = { kitIds: [], lines: {}, base: {} }; prio = "normal"; renderBasket(); };
-  $("b-extra").onclick = () => RDS.editLines({ title: title, lines: basket.lines, items: cat.items, base: basket.base,
+  $("b-clear").onclick = () => { basket = emptyBasket(); prio = "normal"; renderBasket(); };
+  $("b-extra").onclick = () => RDS.editLines({ title, lines: basket.lines, items: cat.items, base: basket.base,
     saveLabel: "Update basket", onSave: (lines) => { basket.lines = lines; renderBasket(); } });
   $("b-send").onclick = placeOrder;
+}
+
+function woLink() {
+  return `<div class="wo-link">📋 <span>For work order <b>${RDS.esc(basket.wo.wo)}</b> · ${RDS.esc(basket.wo.task_card_id)} on ${RDS.esc(basket.wo.aircraft)}</span>
+    <button id="b-unlink" title="Not for this work order">✕</button></div>`;
 }
 
 async function placeOrder() {
   $("b-send").disabled = true;
   const firstKit = basket.kitIds[0] ? kit(basket.kitIds[0]) : null;
-  const tc = firstKit && cat.task_cards.find((t) => t.kit_id === firstKit.id && firstKit.category === "hangar");
+  const tc = !basket.wo && firstKit && cat.task_cards.find((t) => t.kit_id === firstKit.id && firstKit.category === "hangar");
   try {
     const o = await RDS.api("/api/orders", { method: "POST", body: {
       location_id: $("loc").value, kit_id: firstKit?.id ?? null, task_card_id: tc?.id ?? null,
-      technician_id: techId(), priority: prio, note: basket.note || "",
+      amos_wo: basket.wo?.wo ?? null, technician_id: techId(), priority: prio, note: basket.note,
       lines: Object.entries(basket.lines).map(([item_id, qty]) => ({ item_id: +item_id, qty })),
     }});
     RDS.toast(`Order ${o.code} placed${o.prepacked ? " – a ready-packed kit is waiting" : ""}. ETA ≈ ${RDS.mins(o.eta_s)}`, "success");
-    basket = { kitIds: [], lines: {}, base: {} }; prio = "normal";
-    renderBasket(); await loadOrders();
+    basket = emptyBasket(); prio = "normal";
+    renderBasket(); openBasket(false);
+    await loadOrders(); loadWos();
+    showView("mine");
   } catch { $("b-send").disabled = false; }
 }
 
@@ -161,12 +202,12 @@ function etaText(o) {
 }
 
 function orderCard(o) {
-  const title = o.kit ? `${o.kit.icon} ${o.kit.name}` : "Custom order";
+  const title = o.kit ? `${o.kit.icon} ${o.kit.name}` : o.amos_wo ? `Extra for ${o.amos_wo}` : "Custom order";
   const robotErr = robots[o.robot_id]?.state === "error" && ["ready", "en_route"].includes(o.status);
-  return `<div class="order ${o.priority === "AOG" ? "aog" : ""} ${o.status === "delivered" ? "arrived" : ""}">
+  return `<div class="order ${o.priority === "AOG" ? "aog" : ""} ${o.status === "delivered" ? "arrived" : ""}" id="order-${o.id}">
     <div class="top"><span><span class="code">${o.code}</span> ${RDS.esc(title)}</span><span>${RDS.chip(o)}</span></div>
     <div class="meta">📍 ${RDS.esc(o.location.name)} · ${RDS.hhmm(o.created_at)}${o.robot ? " · 🤖 " + RDS.esc(o.robot) : ""}
-      ${me.role === "admin" ? " · for " + RDS.esc(o.technician) : ""}</div>
+      ${o.amos_wo ? " · 📋 " + RDS.esc(o.amos_wo) : ""}${me.role === "admin" ? " · for " + RDS.esc(o.technician) : ""}</div>
     ${o.source === "AMOS" ? `<div class="meta">📥 ${RDS.esc(o.note)}</div>` : o.note ? `<div class="meta">📝 ${RDS.esc(o.note)}</div>` : ""}
     ${RDS.progress(o, true)}
     <div class="meta eta-line" data-eta="${o.id}">${etaText(o)}</div>
@@ -175,9 +216,9 @@ function orderCard(o) {
       <ul>${o.lines.map((l) => `<li>${l.qty}× ${RDS.esc(l.name)}</li>`).join("")}</ul></details>
     <div class="actions">
       ${o.status === "delivered" ? `<button class="primary" data-confirm="${o.id}">✓ Open compartment &amp; confirm receipt</button>` : ""}
-      ${["ready", "en_route", "delivered"].includes(o.status) ? `<button class="ghost sm" data-track="${o.id}">🗺 Track robot</button>` : ""}
-      ${o.status === "requested" ? `<button class="ghost sm" data-editorder="${o.id}">Edit items</button>
-        <button class="danger sm" data-cancel="${o.id}">Cancel</button>` : ""}
+      ${["ready", "en_route", "delivered"].includes(o.status) ? `<button class="ghost" data-track="${o.id}">🗺 Track robot</button>` : ""}
+      ${o.status === "requested" ? `<button class="ghost" data-editorder="${o.id}">Edit items</button>
+        <button class="danger" data-cancel="${o.id}">Cancel</button>` : ""}
     </div></div>`;
 }
 
@@ -187,6 +228,10 @@ function renderOrders() {
   $("orders").innerHTML = open.map(orderCard).join("") +
     (done.length ? `<h2 style="margin-top:16px">Earlier</h2>` + done.map(orderCard).join("") : "") ||
     `<div class="card empty">No orders yet</div>`;
+  const arrived = open.filter((o) => o.status === "delivered").length;
+  $("n-mine").hidden = !open.length;
+  $("n-mine").textContent = arrived ? `${arrived}!` : open.length;
+  $("n-mine").style.background = arrived ? "var(--green)" : "";
   const fromAmos = open.filter((o) => o.source === "AMOS" && o.status === "requested");
   $("amos-banner").innerHTML = fromAmos.map((o) => `<div class="amos-banner">📥 <div class="grow"><b>Loaded from AMOS:</b>
       ${o.code} ${RDS.esc(o.kit?.name || "")} for ${RDS.esc(o.location.id)} – ${RDS.esc(o.note)}.
@@ -196,23 +241,64 @@ function renderOrders() {
 }
 
 async function loadOrders() {
-  const q = me.role === "admin" ? "/api/orders" : "/api/orders?mine=1";
-  orders = await RDS.api(q);
+  orders = await RDS.api(me.role === "admin" ? "/api/orders" : "/api/orders?mine=1");
   fetchedAt = Date.now();
   renderOrders();
 }
 
+// ---------- work orders (from AMOS) ----------
+function startsIn(iso) {
+  const m = Math.round(-RDS.ago(iso) / 60);
+  return m > 0 ? `in ${m} min` : m === 0 ? "now" : `${-m} min ago`;
+}
+
+function woCard(w) {
+  const o = orders.find((x) => x.id === w.order_id);
+  const soon = -RDS.ago(w.planned_start) < 30 * 60 && w.status === "planned";
+  let state;
+  if (w.status === "planned")
+    state = `⏳ The kit (<b>${w.icon || ""} ${RDS.esc(w.kit_name || "")}</b>) is ordered automatically at <b>${RDS.hhmm(w.loads_at)}</b>.`;
+  else if (w.status === "cancelled") state = `The kit order for this job was cancelled.`;
+  else state = `Kit ordered as <b>${w.order_code}</b> ${o ? RDS.chip(o) + RDS.progress(o, true) : ""}`;
+  return `<div class="card wo ${w.status === "loaded" && o && ["delivered", "confirmed"].includes(o.status) ? "done" : ""} ${w.status}">
+    <div class="top"><span><span class="wo-no">${RDS.esc(w.wo)}</span> · ${RDS.esc(w.task_card_id)} · ATA ${RDS.esc(w.ata)}</span>
+      <span class="when ${soon ? "soon" : ""}">Starts ${RDS.hhmm(w.planned_start)} (${startsIn(w.planned_start)})</span></div>
+    <h3>${RDS.esc(w.title)}</h3>
+    <div class="meta">✈ ${RDS.esc(w.aircraft)} at ${RDS.esc(w.location)}${me.role === "admin" ? " · " + RDS.esc(w.technician) : ""}</div>
+    <div class="state">${state}${w.extra_orders.length ? `<div class="meta" style="margin-top:6px">Extra orders: ${w.extra_orders.join(", ")}</div>` : ""}</div>
+    <div class="actions">
+      ${w.status === "planned" ? `<button class="primary" data-loadwo="${RDS.esc(w.wo)}">Order kit now</button>` : ""}
+      ${o ? `<button class="ghost" data-goorder="${o.id}">View order</button>` : ""}
+      <button class="ghost" data-extra="${RDS.esc(w.wo)}">+ Order extra for this job</button>
+    </div></div>`;
+}
+
+function renderWos() {
+  const list = wos.filter((w) => me.role === "admin" || w.technician_id === me.id);
+  $("wos").innerHTML = list.map(woCard).join("") || `<div class="card empty">No work orders for you in AMOS right now.</div>`;
+  const planned = list.filter((w) => w.status === "planned").length;
+  $("n-wos").hidden = !list.length;
+  $("n-wos").textContent = list.length;
+  $("n-wos").style.background = planned ? "#8b5cf6" : "var(--muted)";
+}
+
+async function loadWos() {
+  wos = (await RDS.api("/api/amos/work-orders")).work_orders;
+  renderWos();
+}
+
+// ---------- buttons on cards ----------
 document.addEventListener("click", async (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.confirm) {
     await RDS.api(`/api/orders/${b.dataset.confirm}/status`, { method: "POST", body: { status: "confirmed" } });
     RDS.toast("Receipt confirmed – the robot drives back to the warehouse", "success");
-    trackModal?.close(); trackModal = null; loadOrders();
+    trackModal?.close(); loadOrders();
   }
   if (b.dataset.cancel && confirm("Cancel this order?")) {
     await RDS.api(`/api/orders/${b.dataset.cancel}/status`, { method: "POST", body: { status: "cancelled" } });
-    loadOrders();
+    loadOrders(); loadWos();
   }
   if (b.dataset.track) openTrack(+b.dataset.track);
   if (b.dataset.editorder) {
@@ -228,6 +314,26 @@ document.addEventListener("click", async (e) => {
         loadOrders();
       } });
   }
+  if (b.dataset.loadwo) {
+    quietAmosUntil = Date.now() + 5000;
+    const r = await RDS.api(`/api/amos/load/${encodeURIComponent(b.dataset.loadwo)}`, { method: "POST" });
+    RDS.toast(`Kit ordered as ${r.created.join(", ")}`, "success");
+    await loadOrders(); loadWos();
+  }
+  if (b.dataset.goorder) {
+    showView("mine");
+    document.getElementById("order-" + b.dataset.goorder)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  if (b.dataset.extra) {
+    const w = wos.find((x) => x.wo === b.dataset.extra);
+    basket.wo = w;
+    $("loc").value = w.location_id;
+    RDS.store.set("loc_" + me.id, w.location_id);
+    tab = "custom";
+    renderMenu(); renderBasket(); showView("order");
+    RDS.toast(`Add the extra parts for ${w.wo}. They go to ${w.location_id}.`);
+    $("search").focus();
+  }
 });
 
 // ---------- tracking pop-up ----------
@@ -237,6 +343,7 @@ function openTrack(id) {
   const close = trackModal.close;
   trackModal.close = () => { close(); trackModal = null; trackId = null; };
   trackModal.el.querySelector(".x").onclick = trackModal.close;
+  trackModal.el.parentElement.onclick = (e) => { if (e.target === trackModal?.el.parentElement) trackModal.close(); };
   renderTrack();
 }
 function renderTrack() {
@@ -254,7 +361,7 @@ function renderTrack() {
   RDS.map(el.querySelector("#track-map"), { locations: cat.locations, robots: Object.values(robots), focus: o.robot_id, target: o.location.id });
 }
 
-// every second: only refresh the countdowns (re-drawing whole cards would make buttons hard to click)
+// every second: only refresh the countdowns (re-drawing whole cards would make buttons hard to tap)
 function tick() {
   document.querySelectorAll("[data-eta]").forEach((el) => {
     const o = orders.find((x) => x.id === +el.dataset.eta);
@@ -265,9 +372,7 @@ function tick() {
 }
 
 // ---------- start ----------
-async function loadCatalog() {
-  cat = await RDS.api("/api/catalog");
-}
+async function loadCatalog() { cat = await RDS.api("/api/catalog"); }
 function fillLocations() {
   $("loc").innerHTML = ["gate", "hangar"].map((kind) => `<optgroup label="${kind === "gate" ? "Line – gates" : "Hangar"}">${
     cat.locations.filter((l) => l.kind === kind).map((l) => `<option value="${l.id}">${RDS.esc(l.name)} – ${
@@ -284,7 +389,7 @@ function fillLocations() {
     $("for").onchange = () => RDS.store.set("order_for", $("for").value);
   }
   const saved = RDS.store.get("loc_" + me.id);
-  $("loc").value = saved && locById(saved) ? saved : (me.id === 2 ? "D7" : "H2-02");
+  $("loc").value = saved && locById(saved) ? saved : (me.username === "mehmet" ? "D7" : "H2-02");
   tab = locById($("loc").value).kind === "gate" ? "line" : "hangar";
   $("loc").onchange = () => {
     RDS.store.set("loc_" + me.id, $("loc").value);
@@ -292,8 +397,11 @@ function fillLocations() {
     renderMenu(); renderBasket();
   };
   (await RDS.api("/api/robots")).forEach((r) => (robots[r.id] = r));
-  renderMenu(); renderBasket(); loadOrders();
+  showView("order");
+  renderMenu(); renderBasket();
+  await loadOrders(); loadWos();
   setInterval(() => document.hidden || tick(), 1000);
+  setInterval(() => document.hidden || view !== "wos" || renderWos(), 30000);   // keeps "starts in … min" current
 
   RDS.live(async (m) => {
     if (m.type === "reset") return location.reload();
@@ -305,14 +413,16 @@ function fillLocations() {
       return;
     }
     if (m.type === "stock" || m.type === "prepacks") { await loadCatalog(); renderMenu(); renderBasket(); return; }
+    if (m.type === "amos") { loadWos(); return; }
     if (m.type === "order" && (m.order.technician_id === me.id || me.role === "admin")) {
       const o = m.order;
       if (o.technician_id === me.id) {
-        if (m.event === "created" && o.source === "AMOS") RDS.toast(`AMOS loaded ${o.code} (${o.kit?.name}) for you – check it`, "info");
+        if (m.event === "created" && o.source === "AMOS" && Date.now() > quietAmosUntil) RDS.toast(`AMOS loaded ${o.code} (${o.kit?.name}) for you – check it`, "info");
         if (m.event === "status" && o.status === "en_route") RDS.toast(`${o.code} is on its way with ${o.robot}`);
-        if (m.event === "status" && o.status === "delivered") RDS.toast(`${o.robot} has arrived at ${o.location.id} with ${o.code}`, "success");
+        if (m.event === "status" && o.status === "delivered") { RDS.toast(`${o.robot} has arrived at ${o.location.id} with ${o.code}`, "success"); navigator.vibrate?.([200, 100, 200]); }
       }
-      loadOrders();
+      await loadOrders();
+      renderWos();
     }
   });
 })();

@@ -256,7 +256,8 @@ def change_status(c, order_id: int, status: str, actor: dict, robot_id: int | No
         if row["prepack_id"]:
             c.execute("UPDATE prepacks SET order_id = NULL WHERE id = ?", (row["prepack_id"],))
         if row["amos_wo"]:
-            c.execute("UPDATE amos_work_orders SET status = 'cancelled' WHERE wo = ?", (row["amos_wo"],))
+            # only cancelling the kit order AMOS created cancels the work order link, not an extra order
+            c.execute("UPDATE amos_work_orders SET status = 'cancelled' WHERE wo = ? AND order_id = ?", (row["amos_wo"], order_id))
 
     c.execute("UPDATE orders SET status = ? WHERE id = ?", (status, order_id))
     _event(c, order_id, status, actor["name"])
