@@ -1,21 +1,47 @@
-# Hello Plane – demonstrator
+# RDS – demonstrator
 
-Parts and tools delivered from the magazine to the aircraft, so technicians stay at the aircraft.
-This is the ordering app + magazine dashboard demonstrator for the Inholland Engineering & Entrepreneurship project.
-All data is mock data.
+Parts and tools delivered from the warehouse to the aircraft by robot, so technicians stay on the job.
+This is the demonstrator web app for the Inholland Engineering & Entrepreneurship project.
+All data is mock data, and the robots are simulated.
 
-| Screen | URL | Device |
-|---|---|---|
-| Role picker | `/` | any |
-| Technician | `/technician.html` | tablet |
-| Magazine | `/magazine.html` | desktop |
-| Runner / robot | `/runner.html` | phone |
-| Overview (jury screen) | `/dashboard.html` | big screen |
-| Mock MRO system export | `/mro.html` (CSV: `/api/export/mro.csv`) | any |
+## What it does
+1. **Log in.** Technicians go straight to their order dashboard. Admins choose between the dashboard
+   (they can order too) and the admin portal. Pickers land on the pick screen, warehouse staff on the stock page.
+2. **Order like a food-delivery app.** Pick a kit (a "basic order") from the menu, press **Edit** to add extra
+   tools or materials, choose where the robot should go (gate or hangar stand), check out, and follow the robot on a live map.
+3. **AMOS link (mock).** Work orders in AMOS are turned into delivery orders automatically 45 minutes before the
+   work starts. The technician gets a notice to check and add extras. Delivered parts are booked back to AMOS.
+4. **Pick screen (warehouse).** Works like a fast-food kitchen screen: one ticket per order, oldest first,
+   AOG on top, a timer that turns orange/red. Tap lines off while picking, load the order into a robot and send it.
+5. **Robot map (pickers' phones).** Shows every robot live. When a robot reports an error, pickers get an alert,
+   press "I'll go", fix it and press "Fixed".
+6. **Stock.** What's on the shelf, reserved and available. Warehouse staff book goods in and out, set bins and minimum levels.
+7. **Prediction.** RDS predicts which kits will be ordered in the next hour (order history, flight schedule, AMOS)
+   and suggests pre-packing them. A pre-packed kit skips picking, so it leaves in seconds.
 
-Screens update live over WebSockets. See `docs/` for the demo scenario and data model.
+| Screen | URL | Who | Device |
+|---|---|---|---|
+| Login (+ admin choice) | `/` | everyone | any |
+| Order (dashboard) | `/order.html` | technician, admin | tablet / laptop |
+| Pick screen | `/kitchen.html` | picker, warehouse, admin | big screen in the warehouse |
+| Robot map | `/robots.html` | picker, admin | phone |
+| Stock | `/stock.html` | warehouse (edit), picker (view), admin | desktop |
+| Admin portal | `/admin.html` | admin | desktop |
+| Overview (jury screen) | `/dashboard.html` | admin | big screen |
+| AMOS (mock) | `/amos.html` | admin | any |
 
-**Design:** the screens are also in Figma ("Hello Plane – Screens"). See `docs/03_figma_workflow.md` for how a Figma change becomes code.
+### Demo accounts
+All passwords are `demo` (buttons on the login page fill them in).
+
+| Username | Role |
+|---|---|
+| `sanne` | technician (hangar) |
+| `mehmet` | technician (line / gates) |
+| `kees`, `ali` | picker |
+| `fatima` | warehouse |
+| `admin` | admin |
+
+Change passwords or add people in the admin portal → Users.
 
 ## Run on the home server (Docker)
 ```bash
@@ -25,11 +51,6 @@ docker compose up -d --build
 ```
 Open `http://<server-ip>:8000`. The database lives in `./data/` and survives restarts.
 
-Optional demo PIN (asked once per device):
-```bash
-HP_PIN=1234 docker compose up -d
-```
-
 ### Making it reachable outside your home network
 Pick one, and don't open router ports:
 - **Cloudflare Tunnel**: `cloudflared tunnel --url http://localhost:8000` for a quick test URL,
@@ -37,6 +58,8 @@ Pick one, and don't open router ports:
 - **Tailscale**: install it on the server and on the demo devices, then use the server's Tailscale IP.
 - **Own domain + Caddy**: uncomment the `caddy` service in `docker-compose.yml` and edit `Caddyfile`.
   This one *does* need ports 80/443 forwarded.
+
+Change the demo passwords before you put it on the internet.
 
 ## Run locally without Docker (development / demo fallback)
 ```bash
@@ -47,49 +70,50 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 Devices on the same wifi or hotspot can use `http://<laptop-ip>:8000`. This is the fallback if the school network blocks the server.
 
-## Demo run (≈ 3 min)
-1. Overview → **Reset demo**.
-2. Technician (Sanne, stand H2-02, TC-32-041) → add the bearing kit and torque wrench → **Send order**.
-3. Magazine → **Start picking** → choose runner Ali → **Ready → runner**.
-4. Runner (Ali) → **Picked up – start delivery** → **Delivered**.
-5. Technician → **Confirm receipt**.
-6. Show the Overview KPIs and the MRO export.
-
-Tip: also order something as **AOG** to show it jumps to the top of the queue.
+## Demo run (≈ 5 min)
+Open four windows: **Mehmet** (order, laptop), **Kees** (pick screen), **Ali** (robot map on a phone) and **Admin** (overview).
+1. Admin portal → Demo controls → **Reset demo**. AMOS immediately loads work order WO-261192 for Mehmet (a hydraulic filter change).
+2. Mehmet sees the AMOS notice → **Check & edit** → adds a multimeter → Save.
+3. Mehmet orders an **Engine oil top-up** for gate D7, presses **Edit** to add a torque wrench, sets **AOG**, places the order.
+4. Kees sees the AOG ticket jump to the top → **Start picking** → ticks off each line → **Load into robot** → **Close lid & send**.
+5. Everyone watches the robot drive to D7 (Mehmet: **Track robot**, Ali: robot map, Admin: overview).
+6. Admin portal → Robots → **Simulate error** on the robot. Ali's phone alerts → **I'll go** → **Fixed – carry on**.
+7. The robot arrives. Mehmet → **Open compartment & confirm receipt**. The robot drives back.
+8. Kees pre-packs a suggested kit from **Next hour – predicted orders**. Order that kit as Mehmet: it's marked ⚡ ready-packed and skips picking.
+9. Show the stock page (stock went down), the overview KPIs and the AMOS page (material issues booked back).
 
 ## Where to edit what
 ```
 app/
-  main.py                 wires everything together (rarely needs changes)
-  config.py               PIN, walking speed, waiting times, status flow
-  seed_data.py            mock parts, stands, task cards and users
-  database.py             SQLite tables
-  security.py             optional demo PIN check
+  main.py                 wires everything together, runs the robot simulation and the AMOS sync
+  config.py               robot speed, demo speed-up, error chance, AMOS timing, prediction settings, status flow
+  seed_data.py            mock stock, kits, task cards, site map, users, robots, AMOS work orders, flights
+  database.py             SQLite tables + loading the mock data
   live.py                 pushes live updates to all screens
-  services/
-    orders.py             order logic and KPI calculations
-    mro_export.py         export format for maintenance software (AMOS-style)
-  routes/                 API endpoints, one file per topic
-    catalog.py            GET /api/catalog, /api/config
-    orders.py             GET/POST /api/orders, POST /api/orders/{id}/status
-    dashboard.py          GET /api/kpis, POST /api/reset
-    export.py             GET /api/export/mro.csv and mro.json
-    websocket.py          /ws live connection
+  services/               the logic (no web code)
+    auth.py               logins, passwords, roles
+    orders.py             creating/editing orders, pick list, status flow, KPIs
+    stock.py              stock levels, reservations, stock movements
+    robots.py             robot routes, driving, battery, errors
+    amos.py               mock AMOS link (work orders in, material issues out)
+    predict.py            next-order prediction and pre-packed kits
+  routes/                 API endpoints, one file per topic (auth, catalog, orders, stock, robots, amos, predict, admin, websocket)
   static/                 the screens (frontend)
-    index.html … mro.html one HTML file per screen (layout only)
-    js/common.js          shared helpers: API calls, live updates, notifications, formatting
+    <screen>.html         one HTML file per screen (layout only)
+    js/common.js          shared helpers: login, API calls, header/menu, live updates, pop-ups, formatting
+    js/map.js             the site map with live robots (used on 3 screens)
+    js/itempicker.js      the "Edit" pop-up for adding extra tools/materials
     js/<screen>.js        logic for that screen
     css/base.css          colours, header, buttons, forms (re-theme here)
-    css/components.css    status chips, progress bar, order cards, tables
+    css/components.css    status chips, progress bar, order cards, tables, pop-ups, map
     css/<screen>.css      styling for that screen only
-docs/                     demo scenario + data model
+docs/                     demo scenario, data model, Figma workflow
 ```
 Changing a screen's look: edit `static/css/<screen>.css`. Changing what it does: `static/js/<screen>.js`.
-Adding a part or stand: `app/seed_data.py`, then press **Reset demo** on the Overview screen.
+Adding a part, kit or location: `app/seed_data.py`, then admin portal → **Reset demo**.
 
-## Assumptions used in the KPIs
-- Walking speed 1,2 m/s (`app/config.py`), walking distances per stand in `app/seed_data.py`
-- 5 min waiting at the magazine counter per trip
-- 4 min picking time for the ETA
-
-Replace these with measured values from the timed trial.
+## Assumptions (replace with measured values)
+- Technician walking speed 1,2 m/s and 5 min waiting at the counter (used for "time saved")
+- Robot speed 1,5 m/s; in the demo robots drive 8× faster so a trip takes about a minute (`DEMO_SPEED`)
+- Picking time per kit in `seed_data.py` (`KITS`)
+- 30 days of order history are generated, not real

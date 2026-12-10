@@ -1,0 +1,17 @@
+/* Login screen */
+.login-page { background: var(--navy); min-height: 100vh; }
+.login-wrap { max-width: 620px; margin: 0 auto; padding: 48px 20px; color: #fff; }
+.login-brand { font-size: 46px; font-weight: 800; letter-spacing: 2px; text-align: center; }
+.login-brand b { color: var(--yellow); }
+.tagline { text-align: center; opacity: .8; margin: 6px 0 28px; }
+#login-form { color: var(--text); max-width: 420px; margin: 0 auto; }
+.demo { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.demo-users { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#choose h3 { text-align: center; margin-bottom: 18px; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 560px) { .choices { grid-template-columns: 1fr; } }
+.choice { text-decoration: none; color: var(--text); transition: transform .15s; }
+.choice:hover { transform: translateY(-3px); border-color: var(--yellow); }
+.choice .icon { font-size: 36px; }
+.choice p { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+#choose .meta a { color: #cbd5e1; }

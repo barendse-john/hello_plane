@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robot map · RDS</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/robots.css">
+</head>
+<body>
+<header id="top"></header>
+<main class="robots-page">
+  <div id="alerts"></div>
+  <div class="card map-card">
+    <div id="map"></div>
+    <div class="legend">
+      <span style="--c:#64748b">free</span><span style="--c:var(--amber)">loading</span><span style="--c:var(--blue)">driving</span>
+      <span style="--c:var(--green)">waiting at aircraft</span><span style="--c:var(--purple)">charging</span><span style="--c:var(--red)">error</span>
+    </div>
+  </div>
+  <h2 style="margin-top:16px">Robots</h2>
+  <div id="list" class="robot-list"></div>
+</main>
+<script src="/js/common.js"></script>
+<script src="/js/map.js"></script>
+<script src="/js/robots.js"></script>
+</body>
+</html>

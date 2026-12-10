@@ -1,15 +1,15 @@
-"""/ws – the WebSocket every screen connects to for live updates."""
+"""/ws – the WebSocket every screen connects to for live updates (needs a login token)."""
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
-from ..config import DEMO_PIN
 from ..live import hub
+from ..services import auth
 
 router = APIRouter()
 
 
 @router.websocket("/ws")
 async def ws_endpoint(ws: WebSocket):
-    if DEMO_PIN and ws.query_params.get("pin") != DEMO_PIN:
+    if not auth.user_for_token(ws.query_params.get("token")):
         await ws.close(code=4401)
         return
     await ws.accept()

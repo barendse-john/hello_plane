@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AMOS (mock) · RDS</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/amos.css">
+</head>
+<body class="amos-page">
+<header id="top"></header>
+<main class="full">
+  <div class="mock-note">This page pretends to be the airline's maintenance system (AMOS). It shows both directions of the link with RDS.</div>
+  <section class="card">
+    <div class="row"><h2 style="flex:1">① AMOS → RDS: work orders</h2><button class="ghost sm" id="sync">Check now</button></div>
+    <p class="meta" id="info"></p>
+    <table><thead><tr><th>Work order</th><th>Task card</th><th>ATA</th><th>A/C</th><th>Location</th><th>Technician</th>
+      <th>Planned start</th><th>RDS kit</th><th>Link status</th></tr></thead><tbody id="wos"></tbody></table>
+  </section>
+  <section class="card" style="margin-top:16px">
+    <div class="row"><h2 style="flex:1">② RDS → AMOS: material issues per work order</h2>
+      <button class="ghost sm" id="csv">Download CSV</button><button class="ghost sm" id="json">View JSON</button></div>
+    <p class="meta">Every delivered line is booked against its work order, with who issued it, which robot delivered it and who received it.</p>
+    <table><thead><tr><th>RDS order</th><th>Work order</th><th>ATA</th><th>A/C</th><th>Location</th><th>Part no.</th><th>Description</th>
+      <th>Type</th><th class="num">Qty</th><th>Issued by</th><th>Delivered by</th><th>Received by</th><th>Delivered at</th></tr></thead>
+      <tbody id="rows"></tbody></table>
+  </section>
+</main>
+<script src="/js/common.js"></script>
+<script src="/js/amos.js"></script>
+</body>
+</html>

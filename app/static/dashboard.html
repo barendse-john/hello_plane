@@ -2,40 +2,28 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Overview · Hello Plane</title>
+<title>Overview · RDS</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/components.css">
 <link rel="stylesheet" href="/css/dashboard.css">
 </head>
 <body>
-<header>
-  <a class="brand" href="/">✈ Hello <b>Plane</b></a><span class="role">Overview</span>
-  <span class="spacer"></span>
-  <a href="/mro.html" style="color:#fff;font-size:14px">MRO export →</a>
-  <button class="ghost sm" style="color:#fff;border-color:#33496b" id="reset">Reset demo</button>
-  <span id="live" class="live"></span>
-</header>
-<main>
-  <div class="kpis">
-    <div class="kpi"><div class="v" id="k-active">–</div><div class="l">Active orders</div></div>
-    <div class="kpi"><div class="v" id="k-delivered">–</div><div class="l">Delivered</div></div>
-    <div class="kpi"><div class="v" id="k-avg">–</div><div class="l">Avg. delivery time</div></div>
-    <div class="kpi"><div class="v" id="k-saved">–</div><div class="l">Technician time saved*</div></div>
-  </div>
-  <div class="grid cols-2">
-    <section class="card">
-      <h2>Active orders</h2>
-      <table><thead><tr><th>Order</th><th>Stand</th><th>Technician</th><th>Status</th><th>Runner</th></tr></thead>
-        <tbody id="active"></tbody></table>
-    </section>
-    <section class="card">
-      <h2>Live activity</h2>
-      <ul class="feed" id="feed"></ul>
-    </section>
+<header id="top"></header>
+<main class="full dash">
+  <div class="kpis" id="kpis"></div>
+  <div class="dash-grid">
+    <section class="card"><h2>Live robot map</h2><div id="map"></div></section>
+    <section class="card"><h2>Active orders</h2>
+      <table><thead><tr><th>Order</th><th>To</th><th>Technician</th><th>Status</th><th>Robot</th></tr></thead>
+        <tbody id="active"></tbody></table></section>
+    <section class="card"><h2>Live activity</h2><ul class="feed" id="feed"></ul></section>
+    <section class="card"><h2>🔮 Predicted in the next hour</h2><div id="predict"></div></section>
   </div>
   <p class="meta" id="assume" style="margin-top:12px"></p>
 </main>
 <script src="/js/common.js"></script>
+<script src="/js/map.js"></script>
 <script src="/js/dashboard.js"></script>
 </body>
 </html>

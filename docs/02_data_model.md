@@ -1,70 +1,34 @@
-# Hello Plane – Data model (MVP)
+# RDS – Data model
 
-All data is mock data, stored in SQLite (`data/hello_plane.db`).
+All data is mock data, stored in SQLite (`data/rds.db`). Tables are created in `app/database.py`,
+filled from `app/seed_data.py`.
 
-## Tables
+| Table | What's in it |
+|---|---|
+| `items` | Parts, tools, consumables: part number, name, kind, bin, **qty on shelf**, **minimum level** |
+| `stock_moves` | Every stock change: item, +/− qty, reason (issued to order, pre-packed, goods received …), who, when |
+| `kits` | The "basic orders" on the menu: name, category (line/hangar), icon, items + qty, picking minutes |
+| `task_cards` | Task card id, title, ATA chapter, the kit it needs |
+| `locations` | Warehouse, hangar stands and gates with x/y on the site map (metres) |
+| `users` | Username, name, role (technician/picker/warehouse/admin), password hash, active |
+| `sessions` | Login tokens |
+| `robots` | Name, indoor/outdoor, state, x/y, battery, current order, route, error, who's fixing it, distance driven |
+| `orders` | Technician, location, kit, task card, priority (normal/AOG), status, robot, note, source (app/AMOS), AMOS work order, pre-packed kit, created at |
+| `order_lines` | Item, qty, picked yes/no, from a pre-packed kit yes/no |
+| `order_events` | Audit log: status, who/what (person, robot or AMOS), timestamp |
+| `prepacks` | Pre-packed kits on the ready shelf (and which order used them) |
+| `amos_work_orders` | Mock AMOS work orders: task card, aircraft, location, technician, planned start, loaded → order |
+| `flights` | Mock departures per gate (used for line locations and the prediction) |
+| `order_history` | 30 days of generated past orders per kit (used for the prediction) |
 
-### `items` – parts & tools catalogue
-| field       | type | example                        |
-|-------------|------|--------------------------------|
-| id          | int  | 1                              |
-| part_number | text | `BRG-KIT-737-MW`               |
-| name        | text | Main wheel bearing kit         |
-| kind        | text | `part` / `tool` / `consumable` |
-| bin         | text | Magazine location, `A-03-2`    |
+## Stock rules
+- **available = on shelf − reserved**; reserved = lines of orders that are *requested* or *picking*.
+- Stock leaves the shelf when the order is loaded into a robot, or when a kit is pre-packed.
+- Cancelling an order frees its reservation; a pre-packed kit goes back on the shelf.
 
-### `stands` – aircraft locations
-| field    | type | example            |
-|----------|------|--------------------|
-| id       | text | `H2-02`            |
-| aircraft | text | PH-HPA (B737-800)  |
-| walk_m   | real | 180 (walking distance magazine → stand, metres) |
-
-### `task_cards`
-| field   | type | example                                   |
-|---------|------|-------------------------------------------|
-| id      | text | `TC-32-041`                               |
-| title   | text | Main wheel & brake assembly replacement   |
-| ata     | text | 32 (Landing gear)                         |
-| items   | json | suggested item ids                        |
-
-### `users`
-| field | type | example                        |
-|-------|------|--------------------------------|
-| id    | int  | 1                              |
-| name  | text | Sanne                          |
-| role  | text | technician / magazine / runner |
-
-### `orders`
-| field         | type | notes                                |
-|---------------|------|--------------------------------------|
-| id            | int  | shown as `HP-0001`                   |
-| technician_id | int  |                                      |
-| stand_id      | text |                                      |
-| task_card_id  | text |                                      |
-| priority      | text | `normal` / `AOG`                     |
-| status        | text | see status flow                      |
-| runner_id     | int  | set when assigned                    |
-| note          | text | free text from technician            |
-| created_at    | text | ISO timestamp                        |
-
-### `order_lines`
-| field    | type |
-|----------|------|
-| order_id | int  |
-| item_id  | int  |
-| qty      | int  |
-
-### `order_events` – audit log (traceability)
-| field    | type | notes                         |
-|----------|------|-------------------------------|
-| order_id | int  |                               |
-| status   | text | new status                    |
-| user_id  | int  | who did it                    |
-| at       | text | ISO timestamp                 |
-
-## Derived KPIs
+## Derived figures
 - **Delivery time** = `delivered.at − requested.at`
-- **Technician time saved** per order ≈ 2 × walk_m ÷ walking speed (1,2 m/s)
-  + waiting time at magazine counter (assumed 5 min) – a demo estimate, to be
-  replaced by measured values from the timed trial.
+- **Technician time saved** per order ≈ 2 × route length ÷ 1,2 m/s + 5 min counter wait (estimate)
+- **Prediction** per kit for the next hour: P = 1 − (1 − P_history·flights) × (1 − P_AMOS),
+  P_history = 1 − e^(−λ), λ = average orders in this hour of day over 30 days, scaled by departures for line kits;
+  P_AMOS = 0,95 when an AMOS work order needing the kit starts soon.

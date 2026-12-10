@@ -1,13 +1,12 @@
 services:
-  hello-plane:
+  rds:
     build: .
-    container_name: hello-plane
+    container_name: rds
     restart: unless-stopped
     ports:
       - "8000:8000"
     environment:
-      # Optional shared demo PIN. Leave empty for no PIN.
-      - HP_PIN=${HP_PIN:-}
+      - RDS_TZ=Europe/Amsterdam
     volumes:
       - ./data:/srv/data
 
@@ -19,7 +18,7 @@ services:
   #   volumes:
   #     - ./Caddyfile:/etc/caddy/Caddyfile
   #     - caddy_data:/data
-  #   depends_on: [hello-plane]
+  #   depends_on: [rds]
 
 # volumes:
 #   caddy_data:

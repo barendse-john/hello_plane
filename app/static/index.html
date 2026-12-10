@@ -2,26 +2,51 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hello Plane</title>
+<title>RDS – Log in</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/css/base.css">
 <link rel="stylesheet" href="/css/components.css">
-<link rel="stylesheet" href="/css/home.css">
+<link rel="stylesheet" href="/css/login.css">
 </head>
-<body>
-<header><a class="brand" href="/">✈ Hello <b>Plane</b></a><span class="spacer"></span></header>
-<main>
-  <div class="hero">
-    <h1>Hello <b>Plane</b></h1>
-    <p>Parts and tools delivered from the magazine to the aircraft, so technicians stay at the aircraft.
-       Choose your role on this device.</p>
+<body class="login-page">
+<div class="login-wrap">
+  <div class="login-brand"><span class="logo">✈</span> <b>RDS</b></div>
+  <p class="tagline">Parts and tools delivered to the aircraft by robot, so technicians stay on the job.</p>
+
+  <!-- Step 1: log in -->
+  <form class="card" id="login-form">
+    <h3>Log in</h3>
+    <label for="username">Username</label>
+    <input id="username" autocomplete="username" autofocus>
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <button class="primary big" style="margin-top:16px">Log in</button>
+    <div class="demo">
+      <div class="meta">Demo accounts (password <b>demo</b>):</div>
+      <div class="demo-users">
+        <button type="button" class="ghost sm" data-u="sanne">Sanne · technician</button>
+        <button type="button" class="ghost sm" data-u="mehmet">Mehmet · technician</button>
+        <button type="button" class="ghost sm" data-u="kees">Kees · picker</button>
+        <button type="button" class="ghost sm" data-u="ali">Ali · picker</button>
+        <button type="button" class="ghost sm" data-u="fatima">Fatima · warehouse</button>
+        <button type="button" class="ghost sm" data-u="admin">Admin</button>
+      </div>
+    </div>
+  </form>
+
+  <!-- Step 2 (admins only): choose where to go -->
+  <div id="choose" hidden>
+    <h3 id="hello"></h3>
+    <div class="choices">
+      <a href="/order.html" class="choice card"><div class="icon">🛒</div><h3>Dashboard</h3>
+        <p>Order parts and tools and follow deliveries, like a technician.</p></a>
+      <a href="/admin.html" class="choice card"><div class="icon">⚙️</div><h3>Admin portal</h3>
+        <p>Users, robots, AMOS link, overview screen and demo controls.</p></a>
+    </div>
+    <p class="meta" style="text-align:center"><a href="#" id="switch">Log in as someone else</a></p>
   </div>
-  <div class="roles">
-    <a href="/technician.html"><div class="card"><div class="icon">🧑‍🔧</div><h3>Technician</h3><p>Order parts and tools for your task card and track the delivery. (Tablet)</p></div></a>
-    <a href="/magazine.html"><div class="card"><div class="icon">📦</div><h3>Magazine</h3><p>Live order queue. Pick, assign a runner, hand over. (Desktop)</p></div></a>
-    <a href="/runner.html"><div class="card"><div class="icon">🏃</div><h3>Runner / robot</h3><p>Your deliveries and destination stands. (Phone)</p></div></a>
-    <a href="/dashboard.html"><div class="card"><div class="icon">📊</div><h3>Overview</h3><p>All active orders, delivery times and technician time saved. (Big screen)</p></div></a>
-    <a href="/mro.html"><div class="card"><div class="icon">🗂</div><h3>MRO system (mock)</h3><p>What gets exported to maintenance software such as AMOS.</p></div></a>
-  </div>
-</main>
+</div>
+<script src="/js/common.js"></script>
+<script src="/js/login.js"></script>
 </body>
 </html>

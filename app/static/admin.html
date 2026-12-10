@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin portal · RDS</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+<header id="top"></header>
+<main>
+  <div class="tabs" id="tabs">
+    <button data-tab="overview" class="on">Overview</button>
+    <button data-tab="users">Users</button>
+    <button data-tab="robots">Robots</button>
+    <button data-tab="amos">AMOS link</button>
+    <button data-tab="demo">Demo controls</button>
+  </div>
+
+  <section data-panel="overview">
+    <div class="kpis" id="kpis"></div>
+    <h2>Screens</h2>
+    <div class="screens">
+      <a class="card" href="/order.html"><b>🛒 Order (dashboard)</b><span>Technicians order kits and follow the robot. Tablet / laptop.</span></a>
+      <a class="card" href="/kitchen.html"><b>🍔 Pick screen</b><span>Warehouse screen with order tickets, predictions and pre-packed kits.</span></a>
+      <a class="card" href="/robots.html"><b>🗺 Robot map</b><span>Pickers' phone: where each robot is, and robot errors.</span></a>
+      <a class="card" href="/stock.html"><b>📦 Stock</b><span>What's in the warehouse. Warehouse staff book goods in and out.</span></a>
+      <a class="card" href="/dashboard.html"><b>📊 Overview (big screen)</b><span>For the jury: KPIs, live map, activity.</span></a>
+      <a class="card" href="/amos.html"><b>🗂 AMOS (mock)</b><span>Work orders coming in and material issues going back.</span></a>
+    </div>
+  </section>
+
+  <section data-panel="users" hidden>
+    <div class="card">
+      <table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody id="users"></tbody></table>
+    </div>
+    <form class="card add-user" id="add-user">
+      <h3>Add a user</h3>
+      <div class="grid four">
+        <div><label>Name</label><input id="u-name" required></div>
+        <div><label>Username</label><input id="u-username" required></div>
+        <div><label>Role</label><select id="u-role"><option>technician</option><option>picker</option><option>warehouse</option><option>admin</option></select></div>
+        <div><label>Password</label><input id="u-pw" required minlength="4"></div>
+      </div>
+      <button class="primary" style="margin-top:12px">Add user</button>
+    </form>
+  </section>
+
+  <section data-panel="robots" hidden>
+    <div class="card"><table><thead><tr><th>Robot</th><th>Type</th><th>State</th><th>Battery</th><th>Order</th><th>Distance</th><th></th></tr></thead>
+      <tbody id="robots"></tbody></table>
+      <p class="meta">"Simulate error" makes a robot stop with a fault, so you can show how a picker gets alerted on the robot map and fixes it.</p></div>
+  </section>
+
+  <section data-panel="amos" hidden>
+    <div class="card">
+      <div class="row"><h3 style="flex:1">Work orders in AMOS</h3><button class="ghost" id="amos-sync">Check AMOS now</button></div>
+      <p class="meta" id="amos-info"></p>
+      <table><thead><tr><th>Work order</th><th>Task card</th><th>Aircraft</th><th>Location</th><th>Technician</th><th>Starts</th><th>Kit</th><th>Status</th><th></th></tr></thead>
+        <tbody id="wos"></tbody></table>
+    </div>
+  </section>
+
+  <section data-panel="demo" hidden>
+    <div class="card">
+      <h3>Reset demo</h3>
+      <p>Deletes all orders, puts stock, robots, AMOS work orders and flights back to the start, and reloads the mock data from
+        <code>seed_data.py</code>. User accounts are kept. AMOS work orders and flights are planned again from now.</p>
+      <button class="red" id="reset">Reset demo</button>
+    </div>
+  </section>
+</main>
+<script src="/js/common.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

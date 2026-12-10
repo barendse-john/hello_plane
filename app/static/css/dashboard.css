@@ -1,10 +1,16 @@
-/* Overview screen: KPI tiles and live activity feed */
-.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 16px; }
-@media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
-.kpi { background: var(--navy); color: #fff; border-radius: var(--radius); padding: 18px; }
-.kpi .v { font-size: 32px; font-weight: 700; color: var(--yellow); }
+/* Overview screen (big screen): KPI tiles, map, orders, activity feed, predictions */
+.kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, 1fr); } }
+.kpi { background: var(--navy); color: #fff; border-radius: var(--radius); padding: 16px; }
+.kpi .v { font-size: 30px; font-weight: 700; color: var(--yellow); }
+.kpi .v small { font-size: 15px; }
+.kpi.bad .v { color: #fca5a5; }
 .kpi .l { font-size: 13px; opacity: .8; }
-
-.feed { list-style: none; padding: 0; margin: 0; max-height: 420px; overflow: auto; }
+.dash-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 1000px) { .dash-grid { grid-template-columns: 1fr; } }
+.feed { list-style: none; padding: 0; margin: 0; max-height: 300px; overflow: auto; }
 .feed li { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .feed .t { color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 12px; margin-right: 6px; }
+.p-row { display: grid; grid-template-columns: 1fr 120px 44px; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.p-bar { height: 8px; background: var(--line); border-radius: 4px; }
+.p-bar i { display: block; height: 100%; background: var(--purple); border-radius: 4px; }

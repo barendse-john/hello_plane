@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order · RDS</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/order.css">
+</head>
+<body>
+<header id="top"></header>
+<main>
+  <!-- Where should the robot go? -->
+  <div class="deliver card">
+    <div class="pin">📍</div>
+    <div class="grow">
+      <label for="loc">Deliver to</label>
+      <select id="loc"></select>
+    </div>
+    <div id="for-wrap" hidden>
+      <label for="for">Order for (admin)</label>
+      <select id="for"></select>
+    </div>
+  </div>
+
+  <div id="amos-banner"></div>
+
+  <div class="order-layout">
+    <section>
+      <div class="tabs" id="tabs">
+        <button data-tab="line">✈ Line maintenance</button>
+        <button data-tab="hangar">🛠 Hangar</button>
+        <button data-tab="custom">🔎 Build your own</button>
+      </div>
+      <div id="menu" class="menu"></div>
+      <div id="custom" hidden>
+        <input id="search" placeholder="Search part number or name…" autocomplete="off">
+        <div id="results" class="card" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card basket" id="basket"></div>
+      <h2 style="margin-top:20px">My orders</h2>
+      <div id="orders"></div>
+    </aside>
+  </div>
+</main>
+<script src="/js/common.js"></script>
+<script src="/js/map.js"></script>
+<script src="/js/itempicker.js"></script>
+<script src="/js/order.js"></script>
+</body>
+</html>

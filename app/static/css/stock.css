@@ -1,0 +1,15 @@
+/* Warehouse stock page */
+.stock-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+@media (max-width: 900px) { .stock-kpis { grid-template-columns: repeat(2, 1fr); } }
+.kpi-s { background: var(--navy); color: #cbd5e1; border-radius: var(--radius); padding: 14px; font-size: 13px; }
+.kpi-s b { display: block; font-size: 26px; color: var(--yellow); }
+.kpi-s.warn b { color: #fdba74; }
+.kpi-s.bad b { color: #fca5a5; }
+.toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+.toolbar input#search { flex: 1; min-width: 220px; }
+.toolbar select { width: auto; }
+.toolbar .check { display: flex; gap: 6px; align-items: center; margin: 0; white-space: nowrap; color: var(--text); }
+.toolbar .check input { width: auto; }
+tr.low { background: #fff7ed; }
+tr.out { background: #fef2f2; }
+.row-act { white-space: nowrap; text-align: right; }

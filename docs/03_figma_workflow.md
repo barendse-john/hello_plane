@@ -1,5 +1,9 @@
 # Designing in Figma → code
 
+> Note (Dec 2026): the app was rebuilt as RDS with new screens (login, order, pick screen, robot map, stock, admin, AMOS).
+> The Figma file still shows the older Hello Plane screens. Use it for the look (colours, components); the frame → file table below
+> is out of date until the Figma file is updated.
+
 Figma file: **Hello Plane – Screens**
 https://www.figma.com/design/6n15sJHGRvu0EIMUSu7hIy
 

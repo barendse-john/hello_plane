@@ -1,0 +1,18 @@
+/* Admin portal */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+@media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+.kpi { background: var(--navy); color: #fff; border-radius: var(--radius); padding: 16px; }
+.kpi .v { font-size: 28px; font-weight: 700; color: var(--yellow); }
+.kpi.bad .v { color: #fca5a5; }
+.kpi .l { font-size: 13px; opacity: .8; }
+.screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.screens a { text-decoration: none; color: var(--text); display: flex; flex-direction: column; gap: 4px; }
+.screens a:hover { border-color: var(--yellow); }
+.screens span { font-size: 13px; color: var(--muted); }
+.add-user { margin-top: 16px; }
+.four { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 900px) { .four { grid-template-columns: 1fr 1fr; } }
+tr.off { opacity: .5; }
+.row-act { text-align: right; white-space: nowrap; }
+.row { display: flex; align-items: center; gap: 12px; }
+td select { width: auto; padding: 6px; }

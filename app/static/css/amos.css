@@ -1,0 +1,4 @@
+/* Mock AMOS screen: deliberately looks like a different (grey, older) system */
+.amos-page header { background: #374151; }
+.mock-note { background: #fefce8; border: 1px solid #fde68a; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 14px; }
+.row { display: flex; gap: 8px; align-items: center; }

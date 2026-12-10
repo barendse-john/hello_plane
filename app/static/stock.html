@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock · RDS</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/stock.css">
+</head>
+<body>
+<header id="top"></header>
+<main>
+  <div class="stock-kpis" id="kpis"></div>
+  <div class="card">
+    <div class="toolbar">
+      <input id="search" placeholder="Search part number, name or bin…" autocomplete="off">
+      <select id="kind"><option value="">All kinds</option><option value="part">Parts</option>
+        <option value="tool">Tools</option><option value="consumable">Consumables</option></select>
+      <label class="check"><input type="checkbox" id="lowonly"> Low stock only</label>
+      <button class="primary" id="add" data-staff>+ New item</button>
+    </div>
+    <table>
+      <thead><tr><th>Part no.</th><th>Description</th><th>Kind</th><th>Bin</th>
+        <th class="num">On shelf</th><th class="num">Reserved</th><th class="num">Available</th><th class="num">Min</th>
+        <th>Status</th><th data-staff></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <div class="grid cols-2" style="margin-top:16px">
+    <section class="card"><h2>Recent stock movements</h2><div id="moves"></div></section>
+    <section class="card"><h2>⚡ Ready-packed kits on the shelf</h2><div id="shelf"></div>
+      <p class="meta">These parts are already taken off the shelf. Pre-pack kits on the pick screen.</p></section>
+  </div>
+</main>
+<script src="/js/common.js"></script>
+<script src="/js/stock.js"></script>
+</body>
+</html>

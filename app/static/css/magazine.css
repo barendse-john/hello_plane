@@ -1,4 +1,0 @@
-/* Magazine screen: kanban board */
-.kanban { display: grid; grid-template-columns: repeat(5, minmax(220px, 1fr)); gap: 12px; overflow-x: auto; }
-.kanban .col { background: #e8ecf1; border-radius: var(--radius); padding: 10px; min-height: 60vh; }
-.kanban .col h3 { font-size: 13px; margin: 2px 4px 10px; display: flex; justify-content: space-between; }

@@ -1,0 +1,16 @@
+/* Robot map for pickers (phone first) */
+.robots-page { max-width: 1000px; padding: 12px; }
+.map-card { padding: 8px; }
+.map-card #map { overflow-x: auto; }
+.map-card .sitemap { min-width: 720px; }   /* on a phone: swipe the map sideways */
+.alert { background: #fef2f2; border: 2px solid var(--red); border-radius: var(--radius); padding: 12px; margin-bottom: 12px; }
+.alert .a-top { display: flex; justify-content: space-between; color: var(--red); margin-bottom: 4px; }
+.alert .a-act { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+.alert .a-act button { flex: 1; }
+.alert .a-act span { flex: 1; font-weight: 600; }
+.robot-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.robot-card { cursor: pointer; padding: 12px; }
+.robot-card.focus { border-color: var(--yellow); box-shadow: 0 0 0 3px #fde68a; }
+.robot-card.error { border-color: var(--red); }
+.rc-top { display: flex; gap: 8px; align-items: center; margin-bottom: 4px; }
+.rc-top .chip { margin-left: auto; }
