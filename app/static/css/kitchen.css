@@ -50,3 +50,6 @@ button.link { background: none; color: var(--muted); font-weight: 400; font-size
 .r-row { display: grid; grid-template-columns: 52px 60px 1fr auto; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
 .r-row.error { color: var(--red); }
 .r-err { grid-column: 1 / -1; font-size: 12px; }
+
+/* auto-pick (demo) switch in the top bar */
+#auto.on { background: #14532d; border-color: #22c55e; color: #bbf7d0; }

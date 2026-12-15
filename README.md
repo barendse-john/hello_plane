@@ -78,6 +78,13 @@ The tunnel that serves Spend can serve RDS too: one tunnel can have many public 
 3. Optional: put Cloudflare Access (One-time PIN) in front, like Spend. The tablet then asks for the email code
    once, before the RDS login. The manifest is loaded with credentials, so installing still works.
 
+## Auto warehouse (demo mode, on by default)
+For a demo with one person: orders placed on the tablet are picked line by line, loaded into a free robot and
+driven to the aircraft automatically (about 1 minute), and every screen updates live. The technician then presses
+**Received** on the tablet and the robot drives back. Robot errors fix themselves after 20 seconds.
+Switch it off with **Auto-pick** on the pick screen or in Admin portal → Demo controls when a teammate plays the picker.
+Code: `app/services/autopilot.py` (timings at the top).
+
 ## Technician tablet app (`/tablet/`)
 A separate, installable app for the technicians' tablet (made for the Samsung Galaxy Tab S9 FE).
 - Only technicians can log in (the server refuses admins, pickers and warehouse staff), and there is no menu

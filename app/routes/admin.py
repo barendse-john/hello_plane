@@ -3,6 +3,8 @@ GET   /api/kpis              figures for the overview screen
 GET   /api/users             all accounts
 POST  /api/users             add an account
 PATCH /api/users/{id}        change role / name / password, or switch an account off
+GET   /api/autopilot        is the auto warehouse (demo mode) on?
+POST  /api/autopilot        switch it on/off (admin, picker, warehouse)
 POST  /api/reset             wipe orders, stock, robots, AMOS and reload the mock data (accounts are kept)"""
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -10,7 +12,7 @@ from pydantic import BaseModel, Field
 from .. import database as db
 from ..config import ROLES
 from ..live import hub
-from ..services import auth
+from ..services import auth, autopilot
 from ..services import orders as svc
 
 router = APIRouter(prefix="/api", tags=["admin"])
@@ -78,3 +80,19 @@ async def reset(user: dict = Depends(auth.require())):
     db.init(reset=True)
     await hub.broadcast({"type": "reset"})
     return {"ok": True}
+
+
+class AutoSwitch(BaseModel):
+    on: bool
+
+
+@router.get("/autopilot")
+def get_autopilot(user: dict = Depends(auth.current_user)):
+    return {"on": autopilot.enabled()}
+
+
+@router.post("/autopilot")
+async def set_autopilot(body: AutoSwitch, user: dict = Depends(auth.require("picker", "warehouse"))):
+    autopilot.set_enabled(body.on)
+    await hub.broadcast({"type": "autopilot", "on": body.on})
+    return {"on": body.on}

@@ -9,7 +9,7 @@ function show(t) {
   history.replaceState(null, "", "#" + t);
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === t));
   document.querySelectorAll("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== t));
-  ({ overview: loadKpis, users: loadUsers, robots: loadRobots, amos: loadAmos, demo: () => {} })[t]();
+  ({ overview: loadKpis, users: loadUsers, robots: loadRobots, amos: loadAmos, demo: loadAuto })[t]();
 }
 document.querySelectorAll("#tabs button").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
 
@@ -89,4 +89,15 @@ RDS.live((m) => {
   if (tab === "robots" && m.type === "robots") loadRobots();
   if (tab === "amos" && (m.type === "amos" || m.type === "order")) loadAmos();
   if (tab === "overview" && m.type === "order") loadKpis();
+});
+
+// Auto warehouse (demo mode)
+async function loadAuto() {
+  const r = await RDS.api("/api/autopilot");
+  document.getElementById("autopilot").checked = r.on;
+  document.getElementById("autopilot-txt").textContent = r.on ? "On – orders are picked and sent automatically" : "Off – pickers handle orders on the pick screen";
+}
+document.getElementById("autopilot").addEventListener("change", async (e) => {
+  await RDS.api("/api/autopilot", { method: "POST", body: { on: e.target.checked } });
+  loadAuto();
 });

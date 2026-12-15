@@ -18,3 +18,6 @@ tr.off { opacity: .5; }
 .row-act { text-align: right; white-space: nowrap; }
 .row { display: flex; align-items: center; gap: 12px; }
 td select { width: auto; padding: 6px; }
+
+.switch { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; }
+.switch input { width: 22px; height: 22px; }

@@ -52,13 +52,20 @@ function ticket(o) {
   </div>`;
 }
 
+let autoOn = false;   // auto warehouse (demo mode), see services/autopilot.py
+RDS.api("/api/autopilot").then((r) => { autoOn = r.on; render(); }).catch(() => {});
+
 function render() {
   const active = orders.filter((o) => ["requested", "picking", "ready"].includes(o.status));
   const count = (s) => orders.filter((o) => o.status === s).length;
   $("bar").innerHTML = `<span><b>${count("requested")}</b> new</span><span><b>${count("picking")}</b> picking</span>
     <span><b>${count("ready")}</b> loaded</span><span><b>${count("en_route")}</b> on the way</span>
     <span><b>${count("delivered")}</b> at aircraft</span>
-    <span class="spacer"></span><button class="ghost sm light" id="sync">${RDS.icon("refresh")} Check AMOS now</button>`;
+    <span class="spacer"></span>
+    <button class="ghost sm light auto ${autoOn ? "on" : ""}" id="auto" title="Auto warehouse: RDS picks and sends orders by itself (demo)">
+      ${RDS.icon(autoOn ? "play" : "hourglass")} Auto-pick ${autoOn ? "on" : "off"}</button>
+    <button class="ghost sm light" id="sync">${RDS.icon("refresh")} Check AMOS now</button>`;
+  $("auto").onclick = async () => { await RDS.api("/api/autopilot", { method: "POST", body: { on: !autoOn } }); };
   $("sync").onclick = async () => {
     const r = await RDS.api("/api/amos/sync", { method: "POST" });
     RDS.toast(r.created.length ? `AMOS: loaded ${r.created.join(", ")}` : "AMOS: nothing new to load");
@@ -143,6 +150,7 @@ const predictSoon = () => { clearTimeout(predictTimer); predictTimer = setTimeou
       if (freeKey() !== before) render();
       return;
     }
+    if (m.type === "autopilot") { autoOn = m.on; RDS.toast(`Auto-pick is ${m.on ? "on" : "off"}`); render(); return; }
     if (m.type === "robot_error") { RDS.toast(`${m.robot} needs help – see the robot map`, "error"); return; }
     if (m.type === "prepacks") { loadShelf(); predictSoon(); return; }
     if (m.type === "amos") { predictSoon(); return; }

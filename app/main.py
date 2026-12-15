@@ -24,6 +24,7 @@ from . import database as db
 from .config import AMOS_SYNC_S, ROBOT_TICK_S
 from .live import hub
 from .routes import admin, amos, auth, catalog, orders, predict, robots, stock, websocket
+from .services import autopilot
 from .services import robots as robot_sim
 from .services.orders import OrderError
 from .services.robots import RobotError
@@ -42,7 +43,12 @@ async def robot_loop():
                 await hub.broadcast({"type": "order", "event": "status", "order": o})
             for name in res["errors"]:
                 await hub.broadcast({"type": "robot_error", "robot": name})
-            if res["moved"] or res["changed"]:
+            auto = autopilot.step()   # demo mode: the warehouse picks, loads and sends orders by itself
+            for event, o in auto["orders"]:
+                await hub.broadcast({"type": "order", "event": event, "order": o})
+                if o["status"] == "ready":
+                    await hub.broadcast({"type": "stock"})
+            if res["moved"] or res["changed"] or auto["robots_changed"] or any(o["status"] in ("ready", "en_route") for _, o in auto["orders"]):
                 await hub.push_robots()
         except Exception:
             log.exception("robot simulation step failed")
