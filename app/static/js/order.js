@@ -55,13 +55,13 @@ function renderMenu() {
     const short = kitShortage(k.items);
     const ready = cat.shelf.includes(k.id);
     return `<div class="kit card ${short.length ? "out" : ""}">
-      <div class="kit-top"><div class="icon">${k.icon}</div>
-        ${ready ? `<span class="chip pre">⚡ Ready-packed</span>` : ""}</div>
+      <div class="kit-top"><div class="icon">${RDS.icon(k.icon)}</div>
+        ${ready ? `<span class="chip pre">Pre-packed</span>` : ""}</div>
       <h3>${RDS.esc(k.name)}</h3>
       <p class="meta">${RDS.esc(k.description)}</p>
       <div class="kit-items">${k.items.map(([id, q]) => `${q}× ${RDS.esc(item(id)?.name)}`).join("<br>")}</div>
       <div class="kit-foot">
-        <span class="eta">${short.length ? `<b class="red">Out of stock: ${RDS.esc(short.join(", "))}</b>` : `🕒 ≈ ${RDS.mins(kitEta(k))}`}</span>
+        <span class="eta">${short.length ? `<b class="red">Out of stock: ${RDS.esc(short.join(", "))}</b>` : `${RDS.icon("clock")} ≈ ${RDS.mins(kitEta(k))}`}</span>
         <span class="btns"><button class="ghost" data-edit="${k.id}">Edit</button>
           <button class="primary" data-add="${k.id}" ${short.length ? "disabled" : ""}>Add</button></span>
       </div></div>`;
@@ -85,7 +85,7 @@ $("menu").onclick = (e) => {
   if (b.dataset.edit) {
     const k = kit(b.dataset.edit);
     const base = Object.fromEntries(k.items);
-    RDS.editLines({ title: `${k.icon} ${k.name}`, lines: base, items: cat.items, base, saveLabel: "Add to basket",
+    RDS.editLines({ title: k.name, lines: base, items: cat.items, base, saveLabel: "Add to basket",
       onSave: (lines) => addKit(k.id, lines) });
   }
 };
@@ -118,16 +118,16 @@ function renderBasket() {
   const ids = Object.keys(basket.lines).filter((id) => basket.lines[id] > 0);
   const n = basketCount();
   $("basket-bar").hidden = !n;
-  $("basket-bar").innerHTML = `<span>🧺 ${n} item${n === 1 ? "" : "s"} · View basket</span><span>≈ ${RDS.mins(basketEta())}</span>`;
+  $("basket-bar").innerHTML = `<span>${RDS.icon("bag")} ${n} item${n === 1 ? "" : "s"} · View basket</span><span>≈ ${RDS.mins(basketEta())}</span>`;
   if (!n) openBasket(false);
 
-  const title = basket.kitIds.length ? basket.kitIds.map((id) => `${kit(id).icon} ${kit(id).name}`).join(" + ")
+  const title = basket.kitIds.length ? basket.kitIds.map((id) => kit(id).name).join(" + ")
     : basket.wo ? `Extra for ${basket.wo.wo}` : "Custom order";
   const loc = locById($("loc").value);
-  $("basket").innerHTML = !ids.length ? `<button class="sheet-close" id="b-close">✕</button><h3>🧺 Your basket</h3>
+  $("basket").innerHTML = !ids.length ? `<button class="sheet-close" id="b-close">${RDS.icon("x")}</button><h3>Your basket</h3>
       ${basket.wo ? woLink() : ""}<div class="empty">Add a kit from the menu, or build your own.</div>` : `
-    <button class="sheet-close" id="b-close">✕</button>
-    <h3>🧺 ${RDS.esc(title)}</h3>
+    <button class="sheet-close" id="b-close">${RDS.icon("x")}</button>
+    <h3>${RDS.esc(title)}</h3>
     ${basket.wo ? woLink() : ""}
     <div>${ids.map((id) => {
       const it = item(id), q = basket.lines[id], b = basket.base[id] || 0;
@@ -142,7 +142,7 @@ function renderBasket() {
       <button data-p="AOG" class="aog ${prio === "AOG" ? "on" : ""}">AOG – aircraft on ground</button></div>
     <label for="note">Note for the warehouse (optional)</label>
     <textarea id="note" rows="2" placeholder="e.g. left-hand main gear, wheel #2">${RDS.esc(basket.note)}</textarea>
-    <div class="checkout-sum"><span>📍 ${RDS.esc(loc?.name || "")}</span><span>🕒 ≈ ${RDS.mins(basketEta())}</span></div>
+    <div class="checkout-sum"><span>${RDS.icon("pin")} ${RDS.esc(loc?.name || "")}</span><span>${RDS.icon("clock")} ≈ ${RDS.mins(basketEta())}</span></div>
     <button class="primary big" id="b-send">Place order</button>
     <button class="ghost sm" id="b-clear" style="margin-top:8px;width:100%">Empty basket</button>`;
   $("b-close").onclick = () => openBasket(false);
@@ -164,8 +164,8 @@ function renderBasket() {
 }
 
 function woLink() {
-  return `<div class="wo-link">📋 <span>For work order <b>${RDS.esc(basket.wo.wo)}</b> · ${RDS.esc(basket.wo.task_card_id)} on ${RDS.esc(basket.wo.aircraft)}</span>
-    <button id="b-unlink" title="Not for this work order">✕</button></div>`;
+  return `<div class="wo-link">${RDS.icon("clipboard")} <span>For work order <b>${RDS.esc(basket.wo.wo)}</b> · ${RDS.esc(basket.wo.task_card_id)} on ${RDS.esc(basket.wo.aircraft)}</span>
+    <button id="b-unlink" title="Not for this work order">${RDS.icon("x")}</button></div>`;
 }
 
 async function placeOrder() {
@@ -202,21 +202,21 @@ function etaText(o) {
 }
 
 function orderCard(o) {
-  const title = o.kit ? `${o.kit.icon} ${o.kit.name}` : o.amos_wo ? `Extra for ${o.amos_wo}` : "Custom order";
+  const title = o.kit ? `${RDS.icon(o.kit.icon)} ${RDS.esc(o.kit.name)}` : o.amos_wo ? `Extra for ${RDS.esc(o.amos_wo)}` : "Custom order";
   const robotErr = robots[o.robot_id]?.state === "error" && ["ready", "en_route"].includes(o.status);
   return `<div class="order ${o.priority === "AOG" ? "aog" : ""} ${o.status === "delivered" ? "arrived" : ""}" id="order-${o.id}">
-    <div class="top"><span><span class="code">${o.code}</span> ${RDS.esc(title)}</span><span>${RDS.chip(o)}</span></div>
-    <div class="meta">📍 ${RDS.esc(o.location.name)} · ${RDS.hhmm(o.created_at)}${o.robot ? " · 🤖 " + RDS.esc(o.robot) : ""}
-      ${o.amos_wo ? " · 📋 " + RDS.esc(o.amos_wo) : ""}${me.role === "admin" ? " · for " + RDS.esc(o.technician) : ""}</div>
-    ${o.source === "AMOS" ? `<div class="meta">📥 ${RDS.esc(o.note)}</div>` : o.note ? `<div class="meta">📝 ${RDS.esc(o.note)}</div>` : ""}
+    <div class="top"><span class="with-ic"><span class="code">${o.code}</span> ${title}</span><span>${RDS.chip(o)}</span></div>
+    <div class="meta">${RDS.icon("pin")} ${RDS.esc(o.location.name)} · ${RDS.hhmm(o.created_at)}${o.robot ? " · " + RDS.icon("robot") + " " + RDS.esc(o.robot) : ""}
+      ${o.amos_wo ? " · " + RDS.icon("clipboard") + " " + RDS.esc(o.amos_wo) : ""}${me.role === "admin" ? " · for " + RDS.esc(o.technician) : ""}</div>
+    ${o.source === "AMOS" ? `<div class="meta">${RDS.icon("inbox")} ${RDS.esc(o.note)}</div>` : o.note ? `<div class="meta">${RDS.icon("note")} ${RDS.esc(o.note)}</div>` : ""}
     ${RDS.progress(o, true)}
     <div class="meta eta-line" data-eta="${o.id}">${etaText(o)}</div>
-    ${robotErr ? `<div class="meta red">⚠ The robot has a problem. A picker is on it, your order will continue shortly.</div>` : ""}
+    ${robotErr ? `<div class="meta red">${RDS.icon("alert")} The robot has a problem. A picker is on it, your order will continue shortly.</div>` : ""}
     <details><summary class="meta">${o.lines.reduce((a, l) => a + l.qty, 0)} item(s)</summary>
       <ul>${o.lines.map((l) => `<li>${l.qty}× ${RDS.esc(l.name)}</li>`).join("")}</ul></details>
     <div class="actions">
-      ${o.status === "delivered" ? `<button class="primary" data-confirm="${o.id}">✓ Open compartment &amp; confirm receipt</button>` : ""}
-      ${["ready", "en_route", "delivered"].includes(o.status) ? `<button class="ghost" data-track="${o.id}">🗺 Track robot</button>` : ""}
+      ${o.status === "delivered" ? `<button class="primary" data-confirm="${o.id}">${RDS.icon("check")} Open compartment &amp; confirm receipt</button>` : ""}
+      ${["ready", "en_route", "delivered"].includes(o.status) ? `<button class="ghost" data-track="${o.id}">${RDS.icon("map")} Track robot</button>` : ""}
       ${o.status === "requested" ? `<button class="ghost" data-editorder="${o.id}">Edit items</button>
         <button class="danger" data-cancel="${o.id}">Cancel</button>` : ""}
     </div></div>`;
@@ -233,7 +233,7 @@ function renderOrders() {
   $("n-mine").textContent = arrived ? `${arrived}!` : open.length;
   $("n-mine").style.background = arrived ? "var(--green)" : "";
   const fromAmos = open.filter((o) => o.source === "AMOS" && o.status === "requested");
-  $("amos-banner").innerHTML = fromAmos.map((o) => `<div class="amos-banner">📥 <div class="grow"><b>Loaded from AMOS:</b>
+  $("amos-banner").innerHTML = fromAmos.map((o) => `<div class="amos-banner">${RDS.icon("inbox")} <div class="grow"><b>Loaded from AMOS:</b>
       ${o.code} ${RDS.esc(o.kit?.name || "")} for ${RDS.esc(o.location.id)} – ${RDS.esc(o.note)}.
       Check it and add anything extra before the warehouse starts picking.</div>
       <button class="sm" data-editorder="${o.id}">Check &amp; edit</button></div>`).join("");
@@ -257,14 +257,14 @@ function woCard(w) {
   const soon = -RDS.ago(w.planned_start) < 30 * 60 && w.status === "planned";
   let state;
   if (w.status === "planned")
-    state = `⏳ The kit (<b>${w.icon || ""} ${RDS.esc(w.kit_name || "")}</b>) is ordered automatically at <b>${RDS.hhmm(w.loads_at)}</b>.`;
+    state = `${RDS.icon("hourglass")} The kit (<b>${RDS.esc(w.kit_name || "")}</b>) is ordered automatically at <b>${RDS.hhmm(w.loads_at)}</b>.`;
   else if (w.status === "cancelled") state = `The kit order for this job was cancelled.`;
   else state = `Kit ordered as <b>${w.order_code}</b> ${o ? RDS.chip(o) + RDS.progress(o, true) : ""}`;
   return `<div class="card wo ${w.status === "loaded" && o && ["delivered", "confirmed"].includes(o.status) ? "done" : ""} ${w.status}">
     <div class="top"><span><span class="wo-no">${RDS.esc(w.wo)}</span> · ${RDS.esc(w.task_card_id)} · ATA ${RDS.esc(w.ata)}</span>
       <span class="when ${soon ? "soon" : ""}">Starts ${RDS.hhmm(w.planned_start)} (${startsIn(w.planned_start)})</span></div>
     <h3>${RDS.esc(w.title)}</h3>
-    <div class="meta">✈ ${RDS.esc(w.aircraft)} at ${RDS.esc(w.location)}${me.role === "admin" ? " · " + RDS.esc(w.technician) : ""}</div>
+    <div class="meta">${RDS.icon("plane")} ${RDS.esc(w.aircraft)} at ${RDS.esc(w.location)}${me.role === "admin" ? " · " + RDS.esc(w.technician) : ""}</div>
     <div class="state">${state}${w.extra_orders.length ? `<div class="meta" style="margin-top:6px">Extra orders: ${w.extra_orders.join(", ")}</div>` : ""}</div>
     <div class="actions">
       ${w.status === "planned" ? `<button class="primary" data-loadwo="${RDS.esc(w.wo)}">Order kit now</button>` : ""}
@@ -355,9 +355,9 @@ function renderTrack() {
     el.innerHTML = `<h3>${o.code} → ${RDS.esc(o.location.name)}</h3>
       <div class="track-eta" id="track-eta"></div>
       ${RDS.progress(o, true)}<div id="track-map"></div>
-      ${o.status === "delivered" ? `<button class="primary big" data-confirm="${o.id}">✓ Open compartment &amp; confirm receipt</button>` : ""}`;
+      ${o.status === "delivered" ? `<button class="primary big" data-confirm="${o.id}">${RDS.icon("check")} Open compartment &amp; confirm receipt</button>` : ""}`;
   }
-  el.querySelector("#track-eta").textContent = o.status === "delivered" ? "🤖 Arrived!" : o.status === "confirmed" ? "✓ Received" : `≈ ${RDS.dur(etaNow(o))}`;
+  el.querySelector("#track-eta").textContent = o.status === "delivered" ? "Arrived" : o.status === "confirmed" ? "Received" : `≈ ${RDS.dur(etaNow(o))}`;
   RDS.map(el.querySelector("#track-map"), { locations: cat.locations, robots: Object.values(robots), focus: o.robot_id, target: o.location.id });
 }
 

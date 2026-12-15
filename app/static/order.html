@@ -14,7 +14,7 @@
 <main class="tech">
   <!-- Where should the robot go? -->
   <div class="deliver card">
-    <div class="pin">📍</div>
+    <div class="pin"><i data-ic="pin"></i></div>
     <div class="grow">
       <label for="loc">Deliver to</label>
       <select id="loc"></select>
@@ -27,9 +27,9 @@
 
   <!-- The three parts of the technician app. Top tabs on a big screen, bottom menu on a phone/tablet. -->
   <nav class="views" id="views">
-    <button data-view="order"><i>🛒</i><span>Order</span></button>
-    <button data-view="wos"><i>📋</i><span>Work orders</span><b class="badge" id="n-wos" hidden></b></button>
-    <button data-view="mine"><i>📦</i><span>My orders</span><b class="badge" id="n-mine" hidden></b></button>
+    <button data-view="order"><i data-ic="cart"></i><span>Order</span></button>
+    <button data-view="wos"><i data-ic="clipboard"></i><span>Work orders</span><b class="badge" id="n-wos" hidden></b></button>
+    <button data-view="mine"><i data-ic="package"></i><span>My orders</span><b class="badge" id="n-mine" hidden></b></button>
   </nav>
 
   <div class="tech-layout">
@@ -37,9 +37,9 @@
       <section data-view="order">
         <div id="amos-banner"></div>
         <div class="tabs" id="tabs">
-          <button data-tab="line">✈ Line</button>
-          <button data-tab="hangar">🛠 Hangar</button>
-          <button data-tab="custom">🔎 Build your own</button>
+          <button data-tab="line"><i data-ic="plane"></i> Line</button>
+          <button data-tab="hangar"><i data-ic="wrench"></i> Hangar</button>
+          <button data-tab="custom"><i data-ic="search"></i> Build your own</button>
         </div>
         <div id="menu" class="menu"></div>
         <div id="custom" hidden>
@@ -68,6 +68,7 @@
   <div class="sheet-bg" id="sheet-bg"></div>
 </main>
 <script src="/js/common.js"></script>
+<script src="/js/icons.js"></script>
 <script src="/js/map.js"></script>
 <script src="/js/itempicker.js"></script>
 <script src="/js/order.js"></script>

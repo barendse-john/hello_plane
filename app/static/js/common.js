@@ -1,8 +1,12 @@
 // Shared helpers for all RDS screens: login, API calls, header, live updates, notifications, formatting, pop-ups.
 const RDS = (() => {
+  // The technician tablet (/tablet/...) is a separate app: own login, technicians only, no menu to other screens.
+  // It keeps its own login in the browser, so an admin logged in on the laptop is never carried over to the tablet.
+  const TABLET = location.pathname.startsWith("/tablet/");
+  const PREFIX = TABLET ? "rds_tab_" : "rds_";
   const store = {
-    get(k) { try { return localStorage.getItem("rds_" + k); } catch { return null; } },
-    set(k, v) { try { v == null ? localStorage.removeItem("rds_" + k) : localStorage.setItem("rds_" + k, v); } catch {} },
+    get(k) { try { return localStorage.getItem(PREFIX + k); } catch { return null; } },
+    set(k, v) { try { v == null ? localStorage.removeItem(PREFIX + k) : localStorage.setItem(PREFIX + k, v); } catch {} },
   };
 
   const STATUS_LABEL = {
@@ -31,12 +35,13 @@ const RDS = (() => {
   function user() { try { return JSON.parse(store.get("user")); } catch { return null; } }
 
   function homeFor(u) {
+    if (TABLET) return "/tablet/app.html";
     return { technician: "/order.html", picker: "/kitchen.html", warehouse: "/stock.html", admin: "/" }[u?.role] || "/";
   }
 
   function toLogin() {
     store.set("token", null); store.set("user", null);
-    location.href = "/?next=" + encodeURIComponent(location.pathname);
+    location.href = TABLET ? "/tablet/" : "/?next=" + encodeURIComponent(location.pathname);
   }
 
   async function api(path, opts = {}) {
@@ -59,6 +64,7 @@ const RDS = (() => {
   function requireLogin(roles) {
     const u = user();
     if (!token() || !u) { toLogin(); throw new Error("login"); }
+    if (TABLET && u.role !== "technician") { toLogin(); throw new Error("tablet"); }   // no admin rights on the tablet
     if (roles && u.role !== "admin" && !roles.includes(u.role)) { location.href = homeFor(u); throw new Error("role"); }
     return u;
   }
@@ -66,17 +72,28 @@ const RDS = (() => {
   async function logout() {
     try { await api("/api/logout", { method: "POST" }); } catch {}
     store.set("token", null); store.set("user", null);
-    location.href = "/";
+    location.href = TABLET ? "/tablet/" : "/";
   }
 
   // Fills <header id="top"></header> with logo, menu, user and live dot
   function header(title) {
     const u = user();
     const el = document.getElementById("top");
+    if (TABLET) {   // kiosk header: logo, name and log out only
+      el.innerHTML = `
+        <span class="brand"><span class="logo">${RDS.icon("plane")}</span><b>RDS</b></span>
+        <span class="role">${RDS.icon("tablet")} Technician tablet</span>
+        <span class="spacer"></span>
+        ${u ? `<span class="who">${RDS.icon("user")} ${esc(u.name)}</span>
+               <button class="ghost sm light" id="logout">${RDS.icon("logout")} Log out</button>` : ""}
+        <span id="live" class="live"></span>`;
+      document.getElementById("logout")?.addEventListener("click", logout);
+      return;
+    }
     const links = NAV.filter((n) => u && n.roles.includes(u.role))
       .map((n) => `<a href="${n.href}" class="${location.pathname === n.href ? "on" : ""}">${n.label}</a>`).join("");
     el.innerHTML = `
-      <a class="brand" href="${homeFor(u)}"><span class="logo">✈</span> <b>RDS</b></a>
+      <a class="brand" href="${homeFor(u)}"><span class="logo">${RDS.icon("plane")}</span><b>RDS</b></a>
       ${title && !NAV.some((n) => n.href === location.pathname) ? `<span class="role">${esc(title)}</span>` : ""}
       <nav>${links}</nav>
       <span class="spacer"></span>
@@ -119,7 +136,7 @@ const RDS = (() => {
   function modal(html, { wide = false } = {}) {
     const bg = document.createElement("div");
     bg.className = "modal-bg";
-    bg.innerHTML = `<div class="modal ${wide ? "wide" : ""}"><button class="x" title="Close">✕</button>${html}</div>`;
+    bg.innerHTML = `<div class="modal ${wide ? "wide" : ""}"><button class="x" title="Close">${RDS.icon("x")}</button>${html}</div>`;
     document.body.appendChild(bg);
     const close = () => bg.remove();
     bg.onclick = (e) => { if (e.target === bg) close(); };
@@ -143,7 +160,7 @@ const RDS = (() => {
     return `<span class="chip s-${o.status}">${STATUS_LABEL[o.status]}</span>` +
       (o.priority === "AOG" ? ` <span class="chip aog">AOG</span>` : "") +
       (o.source === "AMOS" ? ` <span class="chip amos">AMOS</span>` : "") +
-      (o.prepacked ? ` <span class="chip pre">⚡ Ready-packed</span>` : "");
+      (o.prepacked ? ` <span class="chip pre">Pre-packed</span>` : "");
   }
 
   function progress(o, labels = false) {
@@ -162,5 +179,5 @@ const RDS = (() => {
   function download(path) { location.href = path + (path.includes("?") ? "&" : "?") + "token=" + encodeURIComponent(token() || ""); }
 
   return { api, live, toast, modal, dur, mins, time, hhmm, ago, esc, chip, progress, battery, download, header,
-           requireLogin, logout, user, token, homeFor, store, STATUS_LABEL, ROBOT_STATE, ROLE_LABEL };
+           requireLogin, logout, user, token, homeFor, store, TABLET, STATUS_LABEL, ROBOT_STATE, ROLE_LABEL };
 })();

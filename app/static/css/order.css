@@ -2,7 +2,9 @@
    From 1100 px wide (laptop) the menu moves to the top and the basket becomes a column. */
 .tech { padding: 12px 12px calc(150px + env(safe-area-inset-bottom)); }
 .deliver { display: flex; gap: 12px; align-items: flex-end; margin-bottom: 12px; flex-wrap: wrap; padding: 12px; }
-.deliver .pin { font-size: 26px; }
+.deliver .pin { width: 44px; height: 44px; border-radius: 10px; background: #eef2f7; color: var(--navy);
+  display: flex; align-items: center; justify-content: center; }
+.deliver .pin .ic { width: 22px; height: 22px; }
 .deliver .grow { flex: 1; min-width: 220px; }
 .deliver label { margin-top: 0; }
 #for-wrap { min-width: 160px; }
@@ -13,7 +15,7 @@ select, input, textarea { font-size: 16px; }   /* 16 px stops phones from zoomin
   padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 16px rgba(0,0,0,.15); }
 .views button { flex: 1; background: transparent; color: #94a3b8; display: flex; flex-direction: column; align-items: center;
   gap: 2px; padding: 6px 4px; font-size: 12px; position: relative; border-radius: 10px; }
-.views button i { font-style: normal; font-size: 22px; line-height: 1; }
+.views button .ic { width: 22px; height: 22px; margin: 0; }
 .views button.on { color: var(--yellow); background: var(--navy-2); }
 .views .badge { position: absolute; top: 2px; left: calc(50% + 8px); background: var(--red); color: #fff; font-size: 11px;
   min-width: 18px; height: 18px; border-radius: 9px; padding: 0 5px; line-height: 18px; }
@@ -28,9 +30,11 @@ select, input, textarea { font-size: 16px; }   /* 16 px stops phones from zoomin
 body.basket-open .basket-wrap { transform: none; }
 .sheet-bg { display: none; }
 body.basket-open .sheet-bg { display: block; position: fixed; inset: 0; background: rgba(15, 30, 51, .5); z-index: 40; }
-.basket .sheet-close { float: right; background: transparent; color: var(--muted); padding: 4px 8px; }
+.basket { position: relative; }
+.basket .sheet-close { position: absolute; top: 12px; right: 12px; background: transparent; color: var(--muted); padding: 4px 8px; }
 
 .tabs button { padding: 10px 16px; }
+.amos-banner .ic { width: 20px; height: 20px; }
 .amos-banner { display: flex; gap: 12px; align-items: center; background: #f5f3ff; border: 1px solid #ddd6fe; color: #4c1d95;
   border-radius: var(--radius); padding: 12px 14px; margin-bottom: 12px; font-size: 14px; flex-wrap: wrap; }
 .amos-banner .grow { flex: 1; min-width: 200px; }
@@ -39,7 +43,10 @@ body.basket-open .sheet-bg { display: block; position: fixed; inset: 0; backgrou
 .kit { display: flex; flex-direction: column; }
 .kit.out { opacity: .65; }
 .kit-top { display: flex; justify-content: space-between; align-items: flex-start; }
-.kit .icon { font-size: 36px; line-height: 1; margin-bottom: 8px; }
+.kit .icon { width: 46px; height: 46px; border-radius: 12px; background: #eef2f7; color: var(--navy);
+  display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+.kit .icon .ic { width: 24px; height: 24px; }
+.kit-foot .eta { display: inline-flex; align-items: center; gap: 5px; }
 .kit h3 { font-size: 17px; margin: 0 0 4px; }
 .kit p { margin: 0 0 8px; }
 .kit-items { font-size: 13px; background: var(--bg); border-radius: 8px; padding: 8px; flex: 1; }
@@ -84,7 +91,7 @@ body.basket-open .sheet-bg { display: block; position: fixed; inset: 0; backgrou
   .views { position: static; background: transparent; box-shadow: none; padding: 0; gap: 6px; margin-bottom: 14px; justify-content: flex-start; }
   .views button { flex: none; flex-direction: row; gap: 8px; font-size: 15px; color: var(--navy); background: #fff;
     border: 1px solid var(--line); border-radius: 99px; padding: 8px 18px; }
-  .views button i { font-size: 17px; }
+  .views button .ic { width: 18px; height: 18px; }
   .views button.on { background: var(--navy); color: #fff; }
   .views .badge { position: static; }
   .tech-layout { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }

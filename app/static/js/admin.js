@@ -48,7 +48,7 @@ async function loadAmos() {
     (r.last_sync ? ` Last check: ${RDS.time(r.last_sync)}.` : "");
   $("wos").innerHTML = r.work_orders.map((w) => `<tr><td class="mono">${w.wo}</td><td>${w.task_card_id}<div class="meta">${RDS.esc(w.title)}</div></td>
     <td>${w.aircraft}</td><td>${w.location_id}</td><td>${RDS.esc(w.technician)}</td><td>${RDS.hhmm(w.planned_start)}</td>
-    <td>${w.icon || ""} ${RDS.esc(w.kit_name || "")}</td>
+    <td class="with-ic">${w.icon ? RDS.icon(w.icon) : ""} ${RDS.esc(w.kit_name || "")}</td>
     <td>${w.status === "loaded" ? `<span class="chip s-delivered">Loaded → ${w.order_code}</span>` : w.status === "cancelled" ? `<span class="chip s-cancelled">Cancelled</span>`
       : `<span class="chip">Planned · loads ${RDS.hhmm(w.loads_at)}</span>`}</td>
     <td>${w.status === "planned" ? `<button class="sm" data-load="${w.wo}">Load now</button>` : ""}</td></tr>`).join("");

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1e33">
+<title>RDS Tablet – Log in</title>
+<link rel="manifest" href="/tablet/manifest.webmanifest" crossorigin="use-credentials">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RDS Tablet">
+<link rel="apple-touch-icon" href="/tablet/icon-192.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/css/base.css">
+<link rel="stylesheet" href="/css/components.css">
+<link rel="stylesheet" href="/css/login.css">
+<link rel="stylesheet" href="/css/tablet.css">
+</head>
+<!-- Technician tablet login. Only technicians can log in here (the server checks this too). -->
+<body class="login-page tablet-login">
+<div class="login-wrap">
+  <div class="login-brand"><span class="logo"><i data-ic="plane"></i></span> <b>RDS</b></div>
+  <p class="tagline"><i data-ic="tablet"></i> Technician tablet</p>
+
+  <form class="card" id="login-form">
+    <h3>Log in</h3>
+    <label for="username">Username</label>
+    <input id="username" autocomplete="username" autocapitalize="none">
+    <label for="password">Password</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <button class="primary big" style="margin-top:16px">Log in</button>
+    <p class="meta err" id="err" hidden></p>
+    <div class="demo">
+      <div class="meta">Demo technicians (password <b>demo</b>):</div>
+      <div class="demo-users">
+        <button type="button" class="ghost" data-u="sanne"><i data-ic="user"></i> Sanne</button>
+        <button type="button" class="ghost" data-u="mehmet"><i data-ic="user"></i> Mehmet</button>
+      </div>
+    </div>
+  </form>
+  <button class="ghost light install" id="install" hidden><i data-ic="download"></i> Install app on this tablet</button>
+</div>
+<script src="/js/common.js"></script>
+<script src="/js/icons.js"></script>
+<script src="/tablet/tablet.js"></script>
+<script src="/tablet/login.js"></script>
+</body>
+</html>

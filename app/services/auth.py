@@ -43,6 +43,15 @@ def login(username: str, password: str) -> tuple[str, dict]:
         return token, public_user(row)
 
 
+def role_of(username: str, password: str) -> str:
+    """Role of a user if the password is right (raises 401 otherwise). Used by the tablet login check."""
+    with db.connect() as c:
+        row = c.execute("SELECT * FROM users WHERE username = ? AND active = 1", (username.strip().lower(),)).fetchone()
+    if not row or not check_password(password, row["pw_hash"]):
+        raise HTTPException(401, "Wrong username or password")
+    return row["role"]
+
+
 def logout(token: str) -> None:
     with db.connect() as c:
         c.execute("DELETE FROM sessions WHERE token = ?", (token,))

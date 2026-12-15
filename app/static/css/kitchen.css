@@ -26,6 +26,7 @@
 .t-line.tap:hover { background: #fffbeb; }
 .t-line .box { width: 24px; height: 24px; border: 2px solid #94a3b8; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; flex: none; }
 .t-line.picked .box { background: var(--green); border-color: var(--green); }
+.t-line .box .ic { width: 16px; height: 16px; stroke-width: 3; vertical-align: 0; }
 .t-line.picked .nm { text-decoration: line-through; color: var(--muted); }
 .t-line .nm { flex: 1; }
 .t-line .nm i { font-size: 12px; color: #a16207; }

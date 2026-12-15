@@ -1,0 +1,58 @@
+/* Technician tablet app (/tablet/), made for the Samsung Galaxy Tab S9 FE (about 1280 x 800 in landscape).
+   Landscape: menu as a rail on the left, basket as a column on the right.
+   Portrait: menu at the bottom and the basket slides up (same as on a phone). */
+
+/* login */
+.tablet-login .tagline { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; }
+.tablet-login .demo-users button { font-size: 16px; padding: 12px 20px; }
+.tablet-login .err { color: var(--red); margin: 10px 0 0; }
+.tablet-login .install { display: flex; margin: 20px auto 0; }
+
+/* kiosk header */
+body.tablet header .role { display: inline-flex; align-items: center; gap: 6px; }
+body.tablet header .who { display: inline-flex; align-items: center; gap: 6px; }
+body.tablet { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: contain; }
+body.tablet button { min-height: 44px; }      /* finger-sized buttons */
+body.tablet .qty button { min-height: 0; }
+
+@media (orientation: landscape) and (min-width: 900px) {
+  body.tablet .tech { max-width: none; padding: 16px 16px 24px 112px; }
+  body.tablet .views {
+    position: fixed; top: 56px; bottom: 0; left: 0; width: 96px; right: auto; margin: 0; z-index: 15;
+    display: flex; flex-direction: column; justify-content: flex-start; gap: 6px;
+    background: var(--navy); padding: 14px 8px calc(14px + env(safe-area-inset-bottom)); box-shadow: none;
+  }
+  body.tablet .views button {
+    flex: none; flex-direction: column; gap: 4px; font-size: 12px; color: #94a3b8; background: transparent;
+    border: 0; border-radius: 12px; padding: 12px 4px; position: relative;
+  }
+  body.tablet .views button .ic { width: 24px; height: 24px; }
+  body.tablet .views button.on { background: var(--navy-2); color: var(--yellow); }
+  body.tablet .views .badge { position: absolute; top: 6px; left: calc(50% + 6px); }
+
+  body.tablet .tech-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+  body.tablet .basket-wrap { position: sticky; top: 72px; transform: none; max-height: calc(100vh - 88px); overflow: auto; z-index: 1; }
+  body.tablet .basket-wrap .basket { border-radius: var(--radius); padding-bottom: 16px; }
+  body.tablet .basket .sheet-close, body.tablet .basket-bar, body.tablet .sheet-bg { display: none !important; }
+  body.tablet .menu { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  body.tablet #toasts { bottom: 16px; left: 112px; right: auto; }
+}
+
+/* portrait (and smaller): keep the phone layout even on wider screens */
+@media (orientation: portrait), (max-width: 899px) {
+  body.tablet .tech { max-width: none; padding: 12px 12px calc(150px + env(safe-area-inset-bottom)); }
+  body.tablet .views { position: fixed; left: 0; right: 0; bottom: 0; top: auto; flex-direction: row; justify-content: stretch;
+    background: var(--navy); margin: 0; padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
+  body.tablet .views button { flex: 1; flex-direction: column; background: transparent; border: 0; color: #94a3b8; font-size: 13px; }
+  body.tablet .views button.on { color: var(--yellow); background: var(--navy-2); }
+  body.tablet .views .badge { position: absolute; }
+  body.tablet .tech-layout { display: block; }
+  body.tablet .basket-wrap { position: fixed; transform: translateY(105%); max-height: 80vh; z-index: 41; }
+  body.tablet.basket-open .basket-wrap { transform: none; }
+  body.tablet .basket-wrap .basket { border-radius: 18px 18px 0 0; }
+  body.tablet .basket-bar:not([hidden]) { display: flex !important; }
+  body.tablet .basket .sheet-close { display: inline-block !important; }
+  body.tablet.basket-open .sheet-bg { display: block !important; }
+  body.tablet .menu { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+  body.tablet #toasts { top: 68px; bottom: auto; left: 12px; right: 12px; }
+}

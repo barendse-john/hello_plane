@@ -23,6 +23,7 @@ All data is mock data, and the robots are simulated.
 |---|---|---|---|
 | Login (+ admin choice) | `/` | everyone | any |
 | Order (dashboard) | `/order.html` | technician, admin | tablet / laptop |
+| **Technician tablet app** | `/tablet/` | technician only (no admin) | Galaxy Tab S9 FE, installable |
 | Pick screen | `/kitchen.html` | picker, warehouse, admin | big screen in the warehouse |
 | Robot map | `/robots.html` | picker, admin | phone |
 | Stock | `/stock.html` | warehouse (edit), picker (view), admin | desktop |
@@ -60,6 +61,25 @@ Pick one, and don't open router ports:
   This one *does* need ports 80/443 forwarded.
 
 Change the demo passwords before you put it on the internet.
+
+### Using the Cloudflare tunnel you already have (Raspberry Pi)
+The tunnel that serves Spend can serve RDS too: one tunnel can have many public hostnames.
+1. On the Pi: `git clone -b rds-web-app https://github.com/barendse-john/hello_plane.git rds && cd rds && docker compose up -d --build`
+   (the `python:3.12-slim` image runs on the Pi's ARM processor). Check `curl localhost:8000` answers.
+   If port 8000 is taken, change `"8000:8000"` in `docker-compose.yml` to e.g. `"8095:8000"`.
+2. Cloudflare dashboard → **Networking → Tunnels** → your tunnel → **Public hostname → Add**:
+   `rds.yourdomain.com` → type `HTTP` → URL `localhost:8000`. No change on the Pi is needed.
+3. Optional: put Cloudflare Access (One-time PIN) in front, like Spend. The tablet then asks for the email code
+   once, before the RDS login. The manifest is loaded with credentials, so installing still works.
+
+## Technician tablet app (`/tablet/`)
+A separate, installable app for the technicians' tablet (made for the Samsung Galaxy Tab S9 FE).
+- Only technicians can log in (the server refuses admins, pickers and warehouse staff), and there is no menu
+  to the other screens. The tablet keeps its own login, so an admin login on the same browser doesn't carry over.
+- Landscape: menu rail on the left, basket on the right. Portrait: menu at the bottom, basket slides up.
+- **Install:** open `https://rds.yourdomain.com/tablet/` in Chrome or Samsung Internet on the tablet →
+  menu (⋮ or ☰) → **Install app** / **Add to Home screen**. It then opens full-screen like a normal app.
+  Installing needs HTTPS (the Cloudflare tunnel gives you that); a plain `http://<ip>:8000` address only works in the browser.
 
 ## Run locally without Docker (development / demo fallback)
 ```bash

@@ -21,11 +21,11 @@ function render() {
 
   const errors = robots.filter((r) => r.state === "error");
   $("alerts").innerHTML = errors.map((r) => `<div class="alert">
-    <div class="a-top"><b>⚠ ${r.name} needs help</b><span>${RDS.dur(RDS.ago(r.error_at))} ago</span></div>
+    <div class="a-top"><b>${RDS.icon("alert")} ${r.name} needs help</b><span>${RDS.dur(RDS.ago(r.error_at))} ago</span></div>
     <div>${RDS.esc(r.error)}</div>
-    <div class="meta">📍 ${where(r)}${r.order_code ? ` · carrying ${r.order_code} to ${RDS.esc(r.destination)}` : ""}</div>
+    <div class="meta">${RDS.icon("pin")} ${where(r)}${r.order_code ? ` · carrying ${r.order_code} to ${RDS.esc(r.destination)}` : ""}</div>
     <div class="a-act">${r.helper
-      ? `<span>🏃 ${RDS.esc(r.helper)} is on the way</span><button class="green" data-fix="${r.id}">✓ Fixed – carry on</button>`
+      ? `<span>${RDS.icon("walk")} ${RDS.esc(r.helper)} is on the way</span><button class="green" data-fix="${r.id}">${RDS.icon("check")} Fixed – carry on</button>`
       : `<button class="primary" data-help="${r.id}">I'll go</button><button class="ghost" data-show="${r.id}">Show on map</button>`}
     </div></div>`).join("");
 
@@ -56,7 +56,7 @@ document.addEventListener("click", async (e) => {
     if (m.type === "robots") {
       robots = m.robots;
       for (const r of robots.filter((r) => r.state === "error" && !knownErrors.has(r.id))) {
-        RDS.toast(`⚠ ${r.name}: ${r.error}`, "error");
+        RDS.toast(`${r.name}: ${r.error}`, "error");
         navigator.vibrate?.([200, 100, 200]);
       }
       knownErrors = new Set(robots.filter((r) => r.state === "error").map((r) => r.id));

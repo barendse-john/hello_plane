@@ -34,22 +34,22 @@ ITEMS = [
 ]
 
 # --- Kits = the "basic orders" on the menu. Technicians can edit them before ordering. ---
-# (id, name, category: line/hangar, icon, description, [(item id, qty)], typical picking minutes)
+# (id, name, category: line/hangar, icon name from static/js/icons.js, description, [(item id, qty)], typical picking minutes)
 KITS = [
-    (1, "Engine oil top-up", "line", "🛢", "Oil, funnel and rags for an oil servicing at the gate.", [(15, 3), (26, 1), (25, 1)], 3),
-    (2, "Tyre pressure check", "line", "🛞", "Gauge and nitrogen hose for a tyre pressure check.", [(16, 1), (17, 1)], 2),
-    (3, "Nav light replacement", "line", "💡", "Two lamps and a multimeter to fix an inoperative nav light.", [(12, 2), (13, 1)], 3),
-    (4, "Landing light replacement", "line", "🔦", "Landing light lamp, multimeter and small torque wrench.", [(18, 1), (13, 1), (10, 1)], 3),
-    (5, "Hydraulic top-up", "line", "💧", "Skydrol and rags to top up a hydraulic reservoir.", [(11, 2), (25, 2)], 2),
-    (6, "Wiper blade replacement", "line", "🌧", "Wiper blade and small torque wrench.", [(19, 1), (10, 1)], 2),
-    (7, "Fuse / breaker kit", "line", "⚡", "Fuse and breaker kit plus multimeter for avionics snags.", [(23, 1), (13, 1)], 2),
-    (8, "Speed tape repair", "line", "🩹", "Speed tape and rags for a temporary skin repair.", [(20, 1), (25, 1)], 2),
-    (9, "Brake wear check", "line", "🔍", "Brake wear pin gauge.", [(24, 1)], 1),
-    (10, "Wheel & brake change", "hangar", "🛬", "Everything for TC-32-041: bearing kit, brake, wheel, tools and consumables.",
+    (1, "Engine oil top-up", "line", "oil", "Oil, funnel and rags for an oil servicing at the gate.", [(15, 3), (26, 1), (25, 1)], 3),
+    (2, "Tyre pressure check", "line", "gauge", "Gauge and nitrogen hose for a tyre pressure check.", [(16, 1), (17, 1)], 2),
+    (3, "Nav light replacement", "line", "bulb", "Two lamps and a multimeter to fix an inoperative nav light.", [(12, 2), (13, 1)], 3),
+    (4, "Landing light replacement", "line", "flashlight", "Landing light lamp, multimeter and small torque wrench.", [(18, 1), (13, 1), (10, 1)], 3),
+    (5, "Hydraulic top-up", "line", "droplet", "Skydrol and rags to top up a hydraulic reservoir.", [(11, 2), (25, 2)], 2),
+    (6, "Wiper blade replacement", "line", "rain", "Wiper blade and small torque wrench.", [(19, 1), (10, 1)], 2),
+    (7, "Fuse / breaker kit", "line", "zap", "Fuse and breaker kit plus multimeter for avionics snags.", [(23, 1), (13, 1)], 2),
+    (8, "Speed tape repair", "line", "tape", "Speed tape and rags for a temporary skin repair.", [(20, 1), (25, 1)], 2),
+    (9, "Brake wear check", "line", "ruler", "Brake wear pin gauge.", [(24, 1)], 1),
+    (10, "Wheel & brake change", "hangar", "wheel", "Everything for TC-32-041: bearing kit, brake, wheel, tools and consumables.",
      [(1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1), (7, 1)], 8),
-    (11, "Hydraulic filter change", "hangar", "🧰", "Filter, seals, torque wrench and fluid for TC-29-012.", [(8, 1), (9, 1), (10, 1), (11, 1)], 5),
-    (12, "Borescope inspection", "hangar", "🔬", "Borescope kit and engine oil for TC-72-115.", [(14, 1), (15, 2)], 4),
-    (13, "Lockwire kit", "hangar", "🪢", "Lockwire and safety wire pliers.", [(21, 1), (22, 1)], 1),
+    (11, "Hydraulic filter change", "hangar", "filter", "Filter, seals, torque wrench and fluid for TC-29-012.", [(8, 1), (9, 1), (10, 1), (11, 1)], 5),
+    (12, "Borescope inspection", "hangar", "scan", "Borescope kit and engine oil for TC-72-115.", [(14, 1), (15, 2)], 4),
+    (13, "Lockwire kit", "hangar", "link", "Lockwire and safety wire pliers.", [(21, 1), (22, 1)], 1),
 ]
 
 # (task card id, title, ATA chapter, kit id) – the kit is what gets ordered when AMOS loads this task card

@@ -62,7 +62,8 @@ td.num, th.num { text-align: right; }
 .modal-bg { position: fixed; inset: 0; background: rgba(15, 30, 51, .55); display: flex; align-items: center; justify-content: center; z-index: 60; padding: 16px; }
 .modal { background: #fff; border-radius: 14px; padding: 22px; width: 100%; max-width: 460px; max-height: 92vh; overflow: auto; position: relative; }
 .modal.wide { max-width: 720px; }
-.modal .x { position: absolute; right: 10px; top: 10px; background: transparent; color: var(--muted); padding: 6px 10px; }
+.modal .x { position: absolute; right: 10px; top: 10px; background: transparent; color: var(--muted); padding: 6px 8px; }
+.modal .x .ic { margin: 0; }
 .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
 .ip-results { margin-top: 4px; }
 

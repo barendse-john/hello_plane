@@ -33,7 +33,7 @@ async function load() {
 async function loadPredict() {
   const p = await RDS.api("/api/predictions");
   $("predict").innerHTML = p.kits.slice(0, 6).map((k) => `<div class="p-row">
-    <span>${k.icon} ${RDS.esc(k.name)}${k.on_shelf ? ' <span class="chip pre">⚡ packed</span>' : ""}</span>
+    <span class="with-ic">${RDS.icon(k.icon)} ${RDS.esc(k.name)}${k.on_shelf ? ' <span class="chip pre">Pre-packed</span>' : ""}</span>
     <span class="p-bar"><i style="width:${Math.round(k.probability * 100)}%"></i></span><b>${Math.round(k.probability * 100)}%</b></div>`).join("");
 }
 

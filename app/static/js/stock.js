@@ -44,7 +44,7 @@ async function load() {
   items = r.items; moves = r.moves;
   render();
   const shelf = await RDS.api("/api/prepacks");
-  $("shelf").innerHTML = shelf.map((p) => `<div class="item-row"><span class="grow">${p.icon} ${RDS.esc(p.name)}</span>
+  $("shelf").innerHTML = shelf.map((p) => `<div class="item-row"><span class="grow">${RDS.icon(p.icon)} ${RDS.esc(p.name)}</span>
     <span class="meta">${RDS.esc(p.created_by)} · ${RDS.hhmm(p.created_at)}</span></div>`).join("") || `<div class="empty">Empty</div>`;
 }
 
@@ -53,11 +53,11 @@ function bookDialog(id) {
   const m = RDS.modal(`<h3>${RDS.esc(i.name)}</h3><div class="pn">${RDS.esc(i.part_number)} · ${i.qty} on the shelf</div>
     <label>What happened?</label>
     <select id="bk-reason">
-      <option value="in|Goods received">📦 Goods received (in)</option>
-      <option value="in|Returned unused">↩ Returned unused (in)</option>
-      <option value="out|Damaged / scrapped">🗑 Damaged / scrapped (out)</option>
-      <option value="out|Expired shelf life">⌛ Expired shelf life (out)</option>
-      <option value="set|Stock count correction">🔢 Stock count – set the real number</option>
+      <option value="in|Goods received">Goods received (in)</option>
+      <option value="in|Returned unused">Returned unused (in)</option>
+      <option value="out|Damaged / scrapped">Damaged / scrapped (out)</option>
+      <option value="out|Expired shelf life">Expired shelf life (out)</option>
+      <option value="set|Stock count correction">Stock count – set the real number</option>
     </select>
     <label id="bk-qlabel">Quantity</label><input id="bk-qty" type="number" min="0" value="1">
     <label>Bin location</label><input id="bk-bin" value="${RDS.esc(i.bin)}">

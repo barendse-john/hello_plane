@@ -15,7 +15,10 @@ import os
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+import mimetypes
 from fastapi.staticfiles import StaticFiles
+
+mimetypes.add_type("application/manifest+json", ".webmanifest")   # tablet app manifest
 
 from . import database as db
 from .config import AMOS_SYNC_S, ROBOT_TICK_S

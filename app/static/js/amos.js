@@ -9,7 +9,7 @@ async function load() {
     (w.last_sync ? ` Last check ${RDS.time(w.last_sync)}.` : "");
   $("wos").innerHTML = w.work_orders.map((x) => `<tr><td class="mono">${x.wo}</td><td>${x.task_card_id}<div class="meta">${RDS.esc(x.title)}</div></td>
     <td>${x.ata}</td><td>${x.aircraft}</td><td>${x.location_id}</td><td>${RDS.esc(x.technician)}</td><td>${RDS.hhmm(x.planned_start)}</td>
-    <td>${x.icon || ""} ${RDS.esc(x.kit_name || "")}</td>
+    <td class="with-ic">${x.icon ? RDS.icon(x.icon) : ""} ${RDS.esc(x.kit_name || "")}</td>
     <td>${x.status === "loaded" ? `<span class="chip s-delivered">Sent to RDS → ${x.order_code}</span>`
       : x.status === "cancelled" ? `<span class="chip s-cancelled">Cancelled</span>` : `<span class="chip">Waiting · sends at ${RDS.hhmm(x.loads_at)}</span>`}</td></tr>`).join("");
   $("rows").innerHTML = r.records.map((x) => `<tr>

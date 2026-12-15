@@ -34,17 +34,17 @@ function ticket(o) {
         : `<div class="wait">No ${o.location.kind === "gate" ? "outdoor " : ""}robot free – waiting…</div>`)
       : `<div class="wait">Tick off every line (${o.lines.filter((l) => l.picked).length}/${o.lines.length})</div>`;
   if (o.status === "ready")
-    actions = `<button class="green big" data-go="${o.id}" data-s="en_route">🚀 Close lid &amp; send ${RDS.esc(o.robot)}</button>`;
+    actions = `<button class="green big" data-go="${o.id}" data-s="en_route">${RDS.icon("send")} Close lid &amp; send ${RDS.esc(o.robot)}</button>`;
   return `<div class="ticket ${ageClass(o)} st-${o.status}">
     <div class="t-head"><span class="t-num">${num(o)}</span>
-      <span class="t-tags">${o.priority === "AOG" ? "AOG " : ""}${o.source === "AMOS" ? "· AMOS " : ""}${o.prepacked ? "· ⚡" : ""}</span>
+      <span class="t-tags">${o.priority === "AOG" ? "AOG " : ""}${o.source === "AMOS" ? "· AMOS " : ""}${o.prepacked ? "· PRE-PACKED" : ""}</span>
       <span class="t-clock">${clock(o.created_at)}</span></div>
     <div class="t-dest">→ ${RDS.esc(o.location.id)} <small>${RDS.esc(o.location.aircraft || "")}</small></div>
-    <div class="t-meta">${RDS.esc(o.kit ? o.kit.icon + " " + o.kit.name : "Custom order")} · ${RDS.esc(o.technician)}</div>
-    ${o.note ? `<div class="t-note">📝 ${RDS.esc(o.note)}</div>` : ""}
+    <div class="t-meta">${o.kit ? RDS.icon(o.kit.icon) + " " + RDS.esc(o.kit.name) : "Custom order"} · ${RDS.esc(o.technician)}</div>
+    ${o.note ? `<div class="t-note">${RDS.icon("note")} ${RDS.esc(o.note)}</div>` : ""}
     <div class="t-lines">${o.lines.map((l) => `
       <div class="t-line ${l.picked ? "picked" : ""} ${o.status === "picking" && !l.prepacked ? "tap" : ""}" data-order="${o.id}" data-line="${l.line_id}" data-picked="${l.picked ? 1 : 0}">
-        <span class="box">${l.picked ? "✓" : ""}</span><b>${l.qty}×</b>
+        <span class="box">${l.picked ? RDS.icon("check") : ""}</span><b>${l.qty}×</b>
         <span class="nm">${RDS.esc(l.name)}${l.prepacked ? ' <i>(ready-packed kit)</i>' : ""}</span>
         <span class="bin">${l.prepacked ? "shelf" : RDS.esc(l.bin)}</span></div>`).join("")}</div>
     <div class="t-actions">${actions}
@@ -58,7 +58,7 @@ function render() {
   $("bar").innerHTML = `<span><b>${count("requested")}</b> new</span><span><b>${count("picking")}</b> picking</span>
     <span><b>${count("ready")}</b> loaded</span><span><b>${count("en_route")}</b> on the way</span>
     <span><b>${count("delivered")}</b> at aircraft</span>
-    <span class="spacer"></span><button class="ghost sm light" id="sync">📥 Check AMOS now</button>`;
+    <span class="spacer"></span><button class="ghost sm light" id="sync">${RDS.icon("refresh")} Check AMOS now</button>`;
   $("sync").onclick = async () => {
     const r = await RDS.api("/api/amos/sync", { method: "POST" });
     RDS.toast(r.created.length ? `AMOS: loaded ${r.created.join(", ")}` : "AMOS: nothing new to load");
@@ -71,24 +71,24 @@ function renderRobots() {
     <b>${r.name}</b><span class="meta">${r.kind}</span>
     <span class="r-state">${RDS.ROBOT_STATE[r.state]}${r.order_code ? " · " + r.order_code : ""}</span>
     <span>${RDS.battery(r.battery)}</span>
-    ${r.state === "error" ? `<div class="r-err">⚠ ${RDS.esc(r.error)}${r.helper ? ` – ${RDS.esc(r.helper)} is on it` : ""}</div>` : ""}</div>`).join("");
+    ${r.state === "error" ? `<div class="r-err">${RDS.icon("alert")} ${RDS.esc(r.error)}${r.helper ? ` – ${RDS.esc(r.helper)} is on it` : ""}</div>` : ""}</div>`).join("");
 }
 
 function renderPredict() {
   if (!predictions) return;
   $("predict").innerHTML = predictions.kits.filter((k) => k.probability >= 0.15).slice(0, 7).map((k) => `
     <div class="p-row ${k.suggest_prepack ? "hot" : ""}">
-      <div class="p-top"><span>${k.icon} ${RDS.esc(k.name)}</span><b>${Math.round(k.probability * 100)}%</b></div>
+      <div class="p-top"><span class="with-ic">${RDS.icon(k.icon)} ${RDS.esc(k.name)}</span><b>${Math.round(k.probability * 100)}%</b></div>
       <div class="p-bar"><i style="width:${Math.round(k.probability * 100)}%"></i></div>
       <div class="meta">${RDS.esc(k.reasons[0] || "")}${k.where ? " · likely " + RDS.esc(k.where) : ""}</div>
-      <div class="p-act">${k.on_shelf ? `<span class="chip pre">⚡ ${k.on_shelf} on shelf</span>` : ""}
+      <div class="p-act">${k.on_shelf ? `<span class="chip pre">${k.on_shelf} on shelf</span>` : ""}
         ${k.suggest_prepack ? `<span class="chip warn">Suggested</span>` : ""}
         <button class="sm ${k.suggest_prepack ? "primary" : "ghost"}" data-pack="${k.kit_id}" ${k.can_pack ? "" : "disabled"}>Pre-pack kit</button></div>
     </div>`).join("") || `<div class="empty">Nothing likely in the next hour</div>`;
 }
 
 function renderShelf() {
-  $("shelf").innerHTML = shelf.map((p) => `<div class="s-row"><span>${p.icon} ${RDS.esc(p.name)}</span>
+  $("shelf").innerHTML = shelf.map((p) => `<div class="s-row"><span class="with-ic">${RDS.icon(p.icon)} ${RDS.esc(p.name)}</span>
     <span class="meta">${RDS.esc(p.created_by)} · ${RDS.hhmm(p.created_at)}</span>
     <button class="link" data-unpack="${p.id}">unpack</button></div>`).join("") ||
     `<div class="meta">Empty. Pre-pack kits that are likely to be ordered, so they leave in seconds.</div>`;
@@ -143,7 +143,7 @@ const predictSoon = () => { clearTimeout(predictTimer); predictTimer = setTimeou
       if (freeKey() !== before) render();
       return;
     }
-    if (m.type === "robot_error") { RDS.toast(`⚠ ${m.robot} needs help – see the robot map`, "error"); return; }
+    if (m.type === "robot_error") { RDS.toast(`${m.robot} needs help – see the robot map`, "error"); return; }
     if (m.type === "prepacks") { loadShelf(); predictSoon(); return; }
     if (m.type === "amos") { predictSoon(); return; }
     if (m.type === "order") {
