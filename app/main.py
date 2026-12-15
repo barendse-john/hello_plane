@@ -74,6 +74,16 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="RDS demonstrator", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def no_stale_screens(request: Request, call_next):
+    """Browsers must check for a newer HTML/JS/CSS file on every load, so a `git pull` on the server shows up
+    after a normal refresh (no old pick screen from the browser cache)."""
+    response = await call_next(request)
+    if not request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 db.init()
 
 for r in (auth.router, catalog.router, orders.router, stock.router, robots.router, amos.router,
