@@ -64,9 +64,15 @@ Change the demo passwords before you put it on the internet.
 
 ### Using the Cloudflare tunnel you already have (Raspberry Pi)
 The tunnel that serves Spend can serve RDS too: one tunnel can have many public hostnames.
-1. On the Pi: `git clone -b rds-web-app https://github.com/barendse-john/hello_plane.git rds && cd rds && docker compose up -d --build`
-   (the `python:3.12-slim` image runs on the Pi's ARM processor). Check `curl localhost:8000` answers.
-   If port 8000 is taken, change `"8000:8000"` in `docker-compose.yml` to e.g. `"8095:8000"`.
+1. On the Pi (no Docker needed):
+   ```bash
+   sudo apt install -y git python3-venv
+   git clone -b rds-web-app https://github.com/barendse-john/hello_plane.git rds
+   cd rds && ./install-service.sh
+   ```
+   This makes a Python environment, installs the packages and runs RDS as a background service on port 8000
+   that starts at boot (like Spend's `install-service.sh`). Port taken? `PORT=8095 ./install-service.sh`.
+   Update later: `git pull && ./install-service.sh`. Logs: `journalctl --user -u rds -f`.
 2. Cloudflare dashboard → **Networking → Tunnels** → your tunnel → **Public hostname → Add**:
    `rds.yourdomain.com` → type `HTTP` → URL `localhost:8000`. No change on the Pi is needed.
 3. Optional: put Cloudflare Access (One-time PIN) in front, like Spend. The tablet then asks for the email code
