@@ -16,7 +16,7 @@ async function load() {
     `and waited ${k.assumptions.counter_wait_s / 60} min at the counter. Robots drive ${k.assumptions.demo_speed}× faster than real in this demo. ` +
     `To be replaced by measured values from the timed trial.`;
 
-  const active = orders.filter((o) => !["confirmed", "cancelled"].includes(o.status));
+  const active = orders.filter((o) => !["confirmed", "finished", "cancelled"].includes(o.status));
   $("active").innerHTML = active.map((o) => `<tr>
     <td class="mono">${o.code}</td><td>${RDS.esc(o.location.id)}</td><td>${RDS.esc(o.technician)}</td>
     <td>${RDS.chip(o)}${RDS.progress(o)}</td><td>${RDS.esc(o.robot || "–")}</td></tr>`).join("")

@@ -12,6 +12,7 @@
 .s-en_route { background: #dbeafe; color: #1e40af; }
 .s-delivered { background: #dcfce7; color: #166534; }
 .s-confirmed { background: #d1fae5; color: #065f46; }
+.s-finished { background: #e2e8f0; color: #334155; }
 .s-cancelled { background: #f1f5f9; color: #64748b; }
 .kind { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: .5px; }
 

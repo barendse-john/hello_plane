@@ -72,7 +72,7 @@ def records() -> list[dict]:
     """Material issue records sent back to AMOS: one per delivered order line."""
     out = []
     for o in sorted(orders.list_orders(), key=lambda o: o["id"]):
-        if o["status"] not in ("delivered", "confirmed"):
+        if o["status"] not in ("delivered", "confirmed", "finished"):
             continue
         ev = {e["status"]: e for e in o["events"]}
         for l in o["lines"]:

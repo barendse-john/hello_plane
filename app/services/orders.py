@@ -234,6 +234,7 @@ def change_status(c, order_id: int, status: str, actor: dict, robot_id: int | No
         "en_route": staff,
         "delivered": role == "robot",
         "confirmed": own or role == "admin",
+        "finished": own or role == "admin",
         "cancelled": staff or (own and row["status"] == "requested"),
     }[status]
     if not allowed:

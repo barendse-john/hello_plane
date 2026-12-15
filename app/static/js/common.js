@@ -11,9 +11,9 @@ const RDS = (() => {
 
   const STATUS_LABEL = {
     requested: "Order placed", picking: "Being picked", ready: "Loaded in robot", en_route: "On the way",
-    delivered: "Arrived", confirmed: "Received", cancelled: "Cancelled", edited: "Edited",
+    delivered: "Arrived", confirmed: "Received", finished: "Finished", cancelled: "Cancelled", edited: "Edited",
   };
-  const STEPS = ["requested", "picking", "ready", "en_route", "delivered", "confirmed"];
+  const STEPS = ["requested", "picking", "ready", "en_route", "delivered", "confirmed", "finished"];
   const ROBOT_STATE = {
     idle: "Free", loading: "Being loaded", en_route: "Driving", waiting: "Waiting at aircraft",
     returning: "Returning", error: "ERROR", charging: "Charging",
@@ -166,7 +166,7 @@ const RDS = (() => {
   function progress(o, labels = false) {
     if (o.status === "cancelled") return `<div class="progress cancelled">Cancelled</div>`;
     const idx = STEPS.indexOf(o.status);
-    return `<div class="progress ${labels ? "labels" : ""}">${STEPS.slice(0, labels ? 5 : 6).map((s, i) =>
+    return `<div class="progress ${labels ? "labels" : ""}">${STEPS.slice(0, labels ? 5 : 7).map((s, i) =>
       `<span class="${i <= idx ? "done" : ""} ${i === idx ? "now" : ""}" title="${STATUS_LABEL[s]}"><i></i>${labels ? STATUS_LABEL[s] : ""}</span>`).join("")}</div>`;
   }
 

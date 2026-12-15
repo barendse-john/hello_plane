@@ -40,7 +40,8 @@ FLOW = {
     "ready": ["en_route"],          # loaded into a robot
     "en_route": ["delivered"],      # set by the robot when it arrives
     "delivered": ["confirmed"],     # technician takes the parts out
-    "confirmed": [],
+    "confirmed": ["finished"],      # technician closes the order when the job is done
+    "finished": [],
     "cancelled": [],
 }
 ACTIVE = ("requested", "picking", "ready", "en_route", "delivered")

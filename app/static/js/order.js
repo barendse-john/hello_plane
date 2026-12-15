@@ -196,7 +196,8 @@ function etaNow(o) {
 function etaText(o) {
   const eta = etaNow(o);
   return o.status === "delivered" ? `<b class="green">${RDS.esc(o.robot)} is waiting at ${RDS.esc(o.location.id)}</b>`
-    : o.status === "confirmed" ? `Delivered in ${RDS.dur(o.delivery_s)}`
+    : o.status === "confirmed" ? `Received · delivered in ${RDS.dur(o.delivery_s)}. Press <b>Order finished</b> when the job is done.`
+    : o.status === "finished" ? `Finished · delivered in ${RDS.dur(o.delivery_s)}`
     : o.status === "cancelled" ? ""
     : eta != null ? `Arrives in ≈ <b>${RDS.dur(eta)}</b>` : "";
 }
@@ -216,6 +217,7 @@ function orderCard(o) {
       <ul>${o.lines.map((l) => `<li>${l.qty}× ${RDS.esc(l.name)}</li>`).join("")}</ul></details>
     <div class="actions">
       ${o.status === "delivered" ? `<button class="primary" data-confirm="${o.id}">${RDS.icon("check")} Open compartment &amp; confirm receipt</button>` : ""}
+      ${o.status === "confirmed" ? `<button class="primary" data-finish="${o.id}">${RDS.icon("check")} Order finished</button>` : ""}
       ${["ready", "en_route", "delivered"].includes(o.status) ? `<button class="ghost" data-track="${o.id}">${RDS.icon("map")} Track robot</button>` : ""}
       ${o.status === "requested" ? `<button class="ghost" data-editorder="${o.id}">Edit items</button>
         <button class="danger" data-cancel="${o.id}">Cancel</button>` : ""}
@@ -223,8 +225,8 @@ function orderCard(o) {
 }
 
 function renderOrders() {
-  const open = orders.filter((o) => !["confirmed", "cancelled"].includes(o.status));
-  const done = orders.filter((o) => ["confirmed", "cancelled"].includes(o.status)).slice(-3).reverse();
+  const open = orders.filter((o) => !["finished", "cancelled"].includes(o.status));
+  const done = orders.filter((o) => ["finished", "cancelled"].includes(o.status)).slice(-3).reverse();
   $("orders").innerHTML = open.map(orderCard).join("") +
     (done.length ? `<h2 style="margin-top:16px">Earlier</h2>` + done.map(orderCard).join("") : "") ||
     `<div class="card empty">No orders yet</div>`;
@@ -260,7 +262,7 @@ function woCard(w) {
     state = `${RDS.icon("hourglass")} The kit (<b>${RDS.esc(w.kit_name || "")}</b>) is ordered automatically at <b>${RDS.hhmm(w.loads_at)}</b>.`;
   else if (w.status === "cancelled") state = `The kit order for this job was cancelled.`;
   else state = `Kit ordered as <b>${w.order_code}</b> ${o ? RDS.chip(o) + RDS.progress(o, true) : ""}`;
-  return `<div class="card wo ${w.status === "loaded" && o && ["delivered", "confirmed"].includes(o.status) ? "done" : ""} ${w.status}">
+  return `<div class="card wo ${w.status === "loaded" && o && o.status === "finished" ? "done" : ""} ${w.status}">
     <div class="top"><span><span class="wo-no">${RDS.esc(w.wo)}</span> · ${RDS.esc(w.task_card_id)} · ATA ${RDS.esc(w.ata)}</span>
       <span class="when ${soon ? "soon" : ""}">Starts ${RDS.hhmm(w.planned_start)} (${startsIn(w.planned_start)})</span></div>
     <h3>${RDS.esc(w.title)}</h3>
@@ -268,6 +270,7 @@ function woCard(w) {
     <div class="state">${state}${w.extra_orders.length ? `<div class="meta" style="margin-top:6px">Extra orders: ${w.extra_orders.join(", ")}</div>` : ""}</div>
     <div class="actions">
       ${w.status === "planned" ? `<button class="primary" data-loadwo="${RDS.esc(w.wo)}">Order kit now</button>` : ""}
+      ${o && o.status === "confirmed" ? `<button class="primary" data-finish="${o.id}">${RDS.icon("check")} Order finished</button>` : ""}
       ${o ? `<button class="ghost" data-goorder="${o.id}">View order</button>` : ""}
       <button class="ghost" data-extra="${RDS.esc(w.wo)}">+ Order extra for this job</button>
     </div></div>`;
@@ -293,8 +296,13 @@ document.addEventListener("click", async (e) => {
   if (!b) return;
   if (b.dataset.confirm) {
     await RDS.api(`/api/orders/${b.dataset.confirm}/status`, { method: "POST", body: { status: "confirmed" } });
-    RDS.toast("Receipt confirmed – the robot drives back to the warehouse", "success");
+    RDS.toast("Received – the robot drives back. Press Order finished when the job is done.", "success");
     trackModal?.close(); loadOrders();
+  }
+  if (b.dataset.finish) {
+    await RDS.api(`/api/orders/${b.dataset.finish}/status`, { method: "POST", body: { status: "finished" } });
+    RDS.toast("Order finished – nice work", "success");
+    loadOrders(); loadWos();
   }
   if (b.dataset.cancel && confirm("Cancel this order?")) {
     await RDS.api(`/api/orders/${b.dataset.cancel}/status`, { method: "POST", body: { status: "cancelled" } });
